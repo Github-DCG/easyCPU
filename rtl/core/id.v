@@ -1,3 +1,7 @@
+/***********************************************
+no mul,div,INST_NOP_OP,INST_FENCE,INST_CSR
+***********************************************/
+
 `include "defines.v"
 
 module id #(
@@ -33,14 +37,14 @@ module id #(
 
 wire[6:0]   opcode;  //6-0
 wire[4:0]   rd;      //11-7
-wire[2:0]   func3;   //14-12
+wire[2:0]   funct3;   //14-12
 wire[4:0]   rs1;     //19-15
 //I instrustion
 wire[DATA_W-1:0]  imm_I;     //31-20
 wire[4:0]   shamt;
 //R instruction
 wire[4:0]   rs2;     //24-20
-wire[11:0]  func7;   //31-25
+wire[11:0]  funct7;   //31-25
 //J
 wire[DATA_W-1:0]  imm_J;     //bu to 32bit
 //U
@@ -50,14 +54,14 @@ wire[DATA_W-1:0]  imm_U;
 
 assign opcode   =inst_i[6:0]    ;
 assign rd       =inst_i[11:7]   ;
-assign func3    =inst_i[14:12]  ;
+assign funct3    =inst_i[14:12]  ;
 assign rs1      =inst_i[19:15]  ;
 //I
 assign imm_I    ={{20{inst_i[31]}},inst_i[31:20]}  ;
 assign shamt    =inst_i[24:20]  ;
 //R
 assign rs2      =inst_i[24:20]  ;
-assign func7    =inst_i[31:25]  ;
+assign funct7    =inst_i[31:25]  ;
 //J
 //has imm<<12, means low 12bit bu 0 
 assign imm_J    ={{11{inst_i[31]}},inst_i[31],inst_i[19:12],inst_i[20],inst_i[30:21],1'b0};  
@@ -78,7 +82,7 @@ always @(*) begin
 
     case(opcode)
         `INST_TYPE_I:begin
-            case(func3)
+            case(funct3)
                 `INST_ADDI,`INST_XORI,`INST_ORI,`INST_ANDI,`INST_SLTI,`INST_SLTIU:begin
                     //reg addr
                     rs1_addr_o = rs1;
@@ -110,31 +114,68 @@ always @(*) begin
             endcase
         end
         `INST_TYPE_R_M:begin
-            case(func3)
-                `INST_ADD_SUB,`INST_SLL,`INST_SLT,`INST_SLTU,`INST_XOR,`INST_SR,`INST_OR,`INST_AND:begin
-                    //teo reg addr
-                    rs1_addr_o = rs1;
-                    rs2_addr_o = rs2;
-                    //two reg data 
-                    op1_o      = rs1_data_i;
-                    op2_o      = rs2_data_i;
-                    //aim reg for write result from ex
-                    rd_addr_o  = rd;
-                    reg_wen    = 1'b1;
-                end
+            if(funct7==7'b0000000 || funct7==7'b0100000)begin
+                case(funct3)
+                    `INST_ADD_SUB,`INST_SLL,`INST_SLT,`INST_SLTU,`INST_XOR,`INST_SR,`INST_OR,`INST_AND:begin
+                        //two reg addr
+                        rs1_addr_o = rs1;
+                        rs2_addr_o = rs2;
+                        //two reg data 
+                        op1_o      = rs1_data_i;
+                        op2_o      = rs2_data_i;
+                        //aim reg for write result from ex
+                        rd_addr_o  = rd;
+                        reg_wen    = 1'b1;
+                    end
 
-                default:begin
-                    rs1_addr_o = 5'd0;
-                    rs2_addr_o = 5'd0;
-                    op1_o      = 32'd0;
-                    op2_o      = 32'd0;
-                    rd_addr_o  = 5'd0;
-                    reg_wen    = 1'b0;
-                end
-            endcase
+                    default:begin
+                        rs1_addr_o = 5'd0;
+                        rs2_addr_o = 5'd0;
+                        op1_o      = 32'd0;
+                        op2_o      = 32'd0;
+                        rd_addr_o  = 5'd0;
+                        reg_wen    = 1'b0;
+                    end
+                endcase
+            end else if(funct7==7'b0000001) begin
+                case(funct3)
+                    `INST_MUL,`INST_MULHU,`INST_MULH,`INST_MULHSU:begin
+                        //two reg addr
+                        rs1_addr_o = rs1;
+                        rs2_addr_o = rs2;
+                        //two reg data 
+                        op1_o      = rs1_data_i;
+                        op2_o      = rs2_data_i;
+                        //aim reg for write result from ex
+                        rd_addr_o  = rd;
+                        reg_wen    = 1'b1;
+                    end
+                    `INST_DIV,`INST_DIVU,`INST_REM,`INST_REMU:begin
+                        //two reg addr
+                        rs1_addr_o = rs1;
+                        rs2_addr_o = rs2;
+                        //two reg data 
+                        op1_o      = rs1_data_i;
+                        op2_o      = rs2_data_i;
+                        //aim reg for write result from ex
+                        rd_addr_o  = rd;
+                        reg_wen    = 1'b1;   //???
+
+
+                    end
+                    default:begin
+                        rs1_addr_o = 5'd0;
+                        rs2_addr_o = 5'd0;
+                        op1_o      = 32'd0;
+                        op2_o      = 32'd0;
+                        rd_addr_o  = 5'd0;
+                        reg_wen    = 1'b0;
+                    end
+                endcase                
+            end
         end
         `INST_TYPE_B:begin
-            case(func3)
+            case(funct3)
                 `INST_BEQ,`INST_BNE,`INST_BLT,`INST_BGE,`INST_BLTU,`INST_BGEU:begin
                     rs1_addr_o = rs1;
                     rs2_addr_o = rs2;
@@ -187,7 +228,7 @@ always @(*) begin
             reg_wen    = 1'b1;
         end
         `INST_TYPE_L:begin
-            case(func3)
+            case(funct3)
                 `INST_LB,`INST_LH,`INST_LW,`INST_LBU,`INST_LHU:begin
                     rs1_addr_o = rs1;
                     rs2_addr_o = 5'b0;
@@ -210,7 +251,7 @@ always @(*) begin
             endcase
         end
         `INST_TYPE_S:begin
-            case(func3)
+            case(funct3)
                 `INST_SB,`INST_SH,`INST_SW:begin
                     rs1_addr_o = rs1;
                     rs2_addr_o = rs2;

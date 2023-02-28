@@ -1,3 +1,7 @@
+/***********************************************
+no mul,div,INST_NOP_OP,INST_FENCE,INST_CSR
+***********************************************/
+
 `include "defines.v"
 
 module ex #(
@@ -36,13 +40,13 @@ module ex #(
 //common
 wire[6:0]   opcode;  //6-0
 wire[4:0]   rd;      //11-7
-wire[2:0]   func3;   //14-12
+wire[2:0]   funct3;   //14-12
 wire[4:0]   rs1;     //19-15
 //I instrustion
 wire[11:0]  imm;     //31-20
 //R instruction
 wire[4:0]   rs2;     //24-20
-wire[11:0]  func7;   //31-25
+wire[11:0]  funct7;   //31-25
 //B instruction
 wire[31:0]  imm_B;
 //L
@@ -51,15 +55,17 @@ wire[1:0]   mem_load_index_L;
 wire[DATA_W-1:0]  imm_S;
 wire[1:0]   mem_store_index_S;
 
+
+
 assign opcode   =inst_i[6:0]    ;
 assign rd       =inst_i[11:7]   ;
-assign func3    =inst_i[14:12]  ;
+assign funct3   =inst_i[14:12]  ;
 assign rs1      =inst_i[19:15]  ;
 //I
 assign imm      =inst_i[31:20]  ;
 //R
 assign rs2      =inst_i[24:20]  ;
-assign func7    =inst_i[31:25]  ;    //R and I
+assign funct7    =inst_i[31:25]  ;    //R and I
 //B
 //The low part bu 1'b0, the high part bu sign bit, imm is 32 bit because address is 32bit
 assign imm_B    ={{19{inst_i[31]}},inst_i[31],inst_i[7],inst_i[30:25],inst_i[11:8],1'b0}; 
@@ -79,6 +85,17 @@ assign op1_i_less_op2_i_signed=($signed(op1_i)<$signed(op2_i))?1'b1:1'b0;
 //less than unsigned:INST_SLTIU(I), INST_SLTU(R), INST_BLTU,INST_BGEU(B)
 wire op1_i_less_op2_i_unsigned;                     //< >=
 assign op1_i_less_op2_i_unsigned=(op1_i<op2_i)?1'b1:1'b0;
+
+//INST_MUL else
+wire[31:0] op1_i_oppo;
+wire[31:0] op2_i_oppo;
+assign op1_i_oppo = ~op1_i + 1;
+assign op2_i_oppo = ~op2_i + 1;
+
+wire[2*DATA_W-1:0] mul_result;    //Xlen*Xlen=2Xlen
+wire[2*DATA_W-1:0] mul_result_oppo;
+assign mul_result = mul_op1 * mul_op2;
+assign mul_result_oppo = ~mul_result + 1;
 
 // /******************ALU*****************/
 // wire[DATA_W-1:0]    op1_i_add_op2_i;
@@ -101,6 +118,35 @@ assign op1_i_less_op2_i_unsigned=(op1_i<op2_i)?1'b1:1'b0;
 // assign  base_addr_add_addr_offset   =base_addr_i + addr_offset_i;
 
 
+// mult
+always @ (*) begin
+    if ((opcode == `INST_TYPE_R_M) && (funct7 == 7'b0000001)) begin
+        case (funct3)
+            `INST_MUL, `INST_MULHU: begin
+                mul_op1 = op1_i;
+                mul_op2 = op2_i;
+            end
+            `INST_MULHSU: begin
+                mul_op1 = (op1_i[31] == 1'b1)? (op1_i_oppo): op1_i;
+                mul_op2 = op2_i;
+            end
+            `INST_MULH: begin
+                mul_op1 = (op1_i[31] == 1'b1)? (op1_i_oppo): op1_i;
+                mul_op2 = (op2_i[31] == 1'b1)? (op2_i_oppo): op2_i;
+            end
+            default: begin
+                mul_op1 = op1_i;
+                mul_op2 = op2_i;
+            end
+        endcase
+    end else begin
+        mul_op1 = op1_i;
+        mul_op2 = op2_i;
+    end
+end
+
+
+
 always @(*) begin
     jump_addr_o =32'd0;
     jump_en_o   ='d0;
@@ -112,7 +158,7 @@ always @(*) begin
 
     case(opcode)
         `INST_TYPE_I:begin
-            case(func3)
+            case(funct3)
                 `INST_ADDI:begin            //ADDI: add reg and imm
                     rd_addr_o=rd_addr_i;
                     rd_data_o=op1_i+op2_i;
@@ -149,7 +195,7 @@ always @(*) begin
                     rd_wen_o=1'd1;
                 end
                 `INST_SRI:begin
-                    if(func7[5]==1'b1) begin     //SRAI
+                    if(funct7[5]==1'b1) begin     //SRAI
                         rd_addr_o=rd_addr_i;
                         //rd_data_o=((32'hffff_ffff>>op2_i[4:0])&(op1_i>>op2_i[4:0]))|((~(32'hffff_ffff>>op2_i[4:0]))&{32{op1_i[31]}});
                         rd_data_o=$signed(op1_i)>>>op2_i[4:0]; 
@@ -168,73 +214,120 @@ always @(*) begin
             endcase
         end
         `INST_TYPE_R_M:begin
-            case(func3)
-                `INST_ADD_SUB:begin             //R-ADD/SUB: operate reg and reg
-                    if(func7[5]==1'b0)begin //add
+            if(funct7==7'b0000000 || funct7==7'b0100000)begin
+                case(funct3)
+                    `INST_ADD_SUB:begin             //R-ADD/SUB: operate reg and reg
+                        if(funct7[5]==1'b0)begin //add
+                            rd_addr_o=rd_addr_i;
+                            rd_data_o=op1_i+op2_i;
+                            rd_wen_o=1'd1;
+                        end else begin              //sub
+                            rd_addr_o=rd_addr_i;
+                            rd_data_o=op1_i-op2_i;  //rs1-rs2(R)!
+                            rd_wen_o=1'd1;
+                        end
+                    end
+                    `INST_SLL:begin             
                         rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i+op2_i;
-                        rd_wen_o=1'd1;
-                    end else begin              //sub
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i-op2_i;  //rs1-rs2(R)!
+                        rd_data_o=op1_i<<op2_i[4:0];  //5bit11111-32
                         rd_wen_o=1'd1;
                     end
-                end
-                `INST_SLL:begin             
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i<<op2_i[4:0];  //5bit11111-32
-                    rd_wen_o=1'd1;
-                end
-                `INST_SLT:begin            
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o={31'd0,op1_i_less_op2_i_signed};
-                    rd_wen_o=1'd1;
-                end
-                `INST_SLTU:begin             
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o={31'd0,op1_i_less_op2_i_unsigned};
-                    rd_wen_o=1'd1;
-                end
-                `INST_XOR:begin           
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i^op2_i;
-                    rd_wen_o=1'd1;
-                end
-                `INST_SR:begin        
-                    if(func7[5]==1'b1) begin     //SRA
+                    `INST_SLT:begin            
                         rd_addr_o=rd_addr_i;
-                        //rd_data_o=((32'hffff_ffff>>op2_i[4:0])&(op1_i>>op2_i[4:0]))|((~(32'hffff_ffff>>op2_i[4:0]))&{32{op1_i[31]}});
-                        rd_data_o=$signed(op1_i)>>>op2_i[4:0]; 
-                        rd_wen_o=1'd1;
-                    end else begin               //SRL
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i>>op2_i[4:0];
+                        rd_data_o={31'd0,op1_i_less_op2_i_signed};
                         rd_wen_o=1'd1;
                     end
-                end
-                `INST_OR:begin           
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i|op2_i;
-                    rd_wen_o=1'd1;
-                end        
-                `INST_AND:begin           
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i&op2_i;
-                    rd_wen_o=1'd1;
-                end        
-
-                default:begin
-                    rd_addr_o=5'd0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
-                end
-            endcase
+                    `INST_SLTU:begin             
+                        rd_addr_o=rd_addr_i;
+                        rd_data_o={31'd0,op1_i_less_op2_i_unsigned};
+                        rd_wen_o=1'd1;
+                    end
+                    `INST_XOR:begin           
+                        rd_addr_o=rd_addr_i;
+                        rd_data_o=op1_i^op2_i;
+                        rd_wen_o=1'd1;
+                    end
+                    `INST_SR:begin        
+                        if(funct7[5]==1'b1) begin     //SRA
+                            rd_addr_o=rd_addr_i;
+                            //rd_data_o=((32'hffff_ffff>>op2_i[4:0])&(op1_i>>op2_i[4:0]))|((~(32'hffff_ffff>>op2_i[4:0]))&{32{op1_i[31]}});
+                            rd_data_o=$signed(op1_i)>>>op2_i[4:0]; 
+                            rd_wen_o=1'd1;
+                        end else begin               //SRL
+                            rd_addr_o=rd_addr_i;
+                            rd_data_o=op1_i>>op2_i[4:0];
+                            rd_wen_o=1'd1;
+                        end
+                    end
+                    `INST_OR:begin           
+                        rd_addr_o=rd_addr_i;
+                        rd_data_o=op1_i|op2_i;
+                        rd_wen_o=1'd1;
+                    end        
+                    `INST_AND:begin           
+                        rd_addr_o=rd_addr_i;
+                        rd_data_o=op1_i&op2_i;
+                        rd_wen_o=1'd1;
+                    end        
+                    default:begin
+                        rd_addr_o=5'd0;
+                        rd_data_o=32'd0;
+                        rd_wen_o=1'd0;
+                    end
+                endcase
+            end else if(funct7==7'b0000001) begin
+                case(funct3)
+                    `INST_MUL: begin
+                        rd_addr_o=rd_addr_i;
+                        rd_data_o=mul_result[31:0];     //low 32bits
+                        rd_wen_o=1'd1;
+                    end
+                    `INST_MULHU: begin
+                        rd_addr_o=rd_addr_i;
+                        rd_data_o=mul_result[63:32];   //high 32bits
+                        rd_wen_o=1'd1;
+                    end
+                    `INST_MULH: begin
+                        rd_addr_o=rd_addr_i;
+                        case ({op1_i[31], op2_i[31]})
+                            2'b00: begin
+                                rd_data_o = mul_result[63:32];
+                            end
+                            2'b11: begin
+                                rd_data_o = mul_result[63:32];
+                            end
+                            2'b10: begin
+                                rd_data_o = mul_result_oppo[63:32];
+                            end
+                            default: begin
+                                rd_data_o = mul_result_oppo[63:32];
+                            end
+                        endcase
+                        rd_wen_o=1'd1;
+                    end
+                    `INST_MULHSU: begin
+                        rd_addr_o=rd_addr_i;
+                        if (op1_i[31] == 1'b1) begin
+                            rd_data_o = mul_result_oppo[63:32];
+                        end else begin
+                            rd_data_o = mul_result[63:32];
+                        end
+                        rd_data_o=op1_i^op2_i;
+                        rd_wen_o=1'd1;
+                    end
+                    default: begin
+                        rd_addr_o=5'd0;
+                        rd_data_o=32'd0;
+                        rd_wen_o=1'd0;
+                    end
+                endcase                
+            end
         end
         `INST_TYPE_B:begin
             rd_addr_o=5'd0;
             rd_data_o=32'd0;
             rd_wen_o=1'd0;
-            case(func3)
+            case(funct3)
                 `INST_BEQ:begin   //==
                     jump_addr_o =inst_addr_i+imm_B;
                     jump_en_o   =op1_i_equal_op2_i;   //1 valid
@@ -302,7 +395,7 @@ always @(*) begin
             rd_wen_o=1'd1;
         end
         `INST_TYPE_L:begin
-            case(func3)
+            case(funct3)
                 `INST_LB:begin            
                     rd_addr_o=rd_addr_i;
                     //rd_data_o={{24{mem_rd_data_i[7]}},mem_rd_data_i[7:0]};
@@ -392,7 +485,7 @@ always @(*) begin
             endcase
         end
         `INST_TYPE_S:begin
-            case(func3)
+            case(funct3)
                 `INST_SB:begin           
                     rd_addr_o=5'b0;
                     rd_data_o=32'd0;

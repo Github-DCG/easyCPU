@@ -13,8 +13,10 @@ module pc_rom #(
 always @(posedge clk) begin
     if(!rst)
         pc_o<=32'd0;
-    else if(jump_en_i)
+    //jump
+    else if(jump_en_i== `JumpEnable)
         pc_o<=jump_addr_i;
+    //addr+4
     else
         pc_o<=pc_o+3'd4;   //ROM:1instrut=4addr=32bit,1addr=8bit(1byte)
 end

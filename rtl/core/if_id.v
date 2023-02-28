@@ -19,7 +19,7 @@ module if_id #(
     output  wire[DATA_W-1:0]    inst_addr_o,
     output  wire[DATA_W-1:0]    inst_o,
     //from ctrl
-    input   wire                hold_flag_i
+    input   wire                hold_flag_i   
 );
 
 // dff_set #(
@@ -52,8 +52,8 @@ dff_set #(
     .clk        (   clk             ),
     .rst        (   rst             ),
     .set_data   (   32'b0           ),
-    .data_i     (   inst_addr_i      ),
-    .data_o     (   inst_addr_o      ),
+    .data_i     (   inst_addr_i     ),
+    .data_o     (   inst_addr_o     ),
     .hold_flag_i(   hold_flag_i     )
 );
 
