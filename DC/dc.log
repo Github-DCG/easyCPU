@@ -1,0 +1,1106 @@
+
+                           Design Compiler Graphical 
+                                 DC Ultra (TM)
+                                  DFTMAX (TM)
+                              Power Compiler (TM)
+                                 DesignWare (R)
+                                 DC Expert (TM)
+                               Design Vision (TM)
+                               HDL Compiler (TM)
+                               VHDL Compiler (TM)
+                                  DFT Compiler
+                               Design Compiler(R)
+
+              Version P-2019.03-SP5-4 for linux64 - Apr 22, 2020 
+
+                    Copyright (c) 1988 - 2020 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+            or distribution of this software is strictly prohibited.
+Initializing...
+#################################################
+#	synthesis tcl for carrier_gen
+#################################################
+#################################################
+remove_design -all
+1
+#################################################
+#	Search paths for technology libs
+#################################################
+#SET SEARCH_PATH FOR TECHNOLOGY LIBS AND RTL DESIGN FILE
+set search_path "/home/share/file_pdk/CSMC_0.18um_1.8V_5V/CSMC_0.18um_1.8V_5V/CSMC0181P6M9TlibG2_BE_V20C02/synopsys  ./ ./src/ ./src/npu ./src/sram" 
+/home/share/file_pdk/CSMC_0.18um_1.8V_5V/CSMC_0.18um_1.8V_5V/CSMC0181P6M9TlibG2_BE_V20C02/synopsys  ./ ./src/ ./src/npu ./src/sram
+set target_library "csmc018_max.db"
+csmc018_max.db
+set link_library "* dw_foundation.sldb csmc018_max.db /mnt/HD0-v1/zhaoning/sram_db/SRAM1KX32_CM8_slow.db /mnt/HD0-v1/zhaoning/sram_db/SPRF256X64_CM4_WM1_slow.db /mnt/HD0-v1/zhaoning/sram_db/RD32X32_CM4_slow.db"
+* dw_foundation.sldb csmc018_max.db /mnt/HD0-v1/zhaoning/sram_db/SRAM1KX32_CM8_slow.db /mnt/HD0-v1/zhaoning/sram_db/SPRF256X64_CM4_WM1_slow.db /mnt/HD0-v1/zhaoning/sram_db/RD32X32_CM4_slow.db
+set synthetic_library "dw_foundation.sldb"
+dw_foundation.sldb
+set alib_library_analysis_path "./alib-52_test/"
+./alib-52_test/
+set log_path "REPORT/"
+REPORT/
+set db_path "SIM/"
+SIM/
+set_host_options -max_cores 8
+1
+#################################################
+#Read In Verilog
+################################################
+##read all relative design files
+read_file -rtl ./src/CPU/ctrl.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading db file '/mnt/SSD0-v0/eda/synopsys/dc201903_SP5/syn/P-2019.03-SP5-4/libraries/syn/dw_foundation.sldb'
+Loading db file '/home/share/file_pdk/CSMC_0.18um_1.8V_5V/CSMC_0.18um_1.8V_5V/CSMC0181P6M9TlibG2_BE_V20C02/synopsys/csmc018_max.db'
+Loading db file '/mnt/HD0-v1/zhaoning/sram_db/SRAM1KX32_CM8_slow.db'
+Loading db file '/mnt/HD0-v1/zhaoning/sram_db/SPRF256X64_CM4_WM1_slow.db'
+Loading db file '/mnt/HD0-v1/zhaoning/sram_db/RD32X32_CM4_slow.db'
+Loading db file '/mnt/SSD0-v0/eda/synopsys/dc201903_SP5/syn/P-2019.03-SP5-4/libraries/syn/gtech.db'
+Loading db file '/mnt/SSD0-v0/eda/synopsys/dc201903_SP5/syn/P-2019.03-SP5-4/libraries/syn/standard.sldb'
+  Loading link library 'csmc018_max'
+  Loading link library 'SRAM1KX32_CM8_slow'
+  Loading link library 'SPRF256X64_CM4_WM1_slow'
+  Loading link library 'RD32X32_CM4_slow'
+  Loading link library 'gtech'
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ctrl.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ctrl.v
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ctrl.db:ctrl'
+Loaded 1 design.
+Current design is 'ctrl'.
+ctrl
+read_file -rtl ./src/CPU/defines.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/defines.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/defines.v
+No designs were read
+read_file -rtl ./src/CPU/dff_set.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dff_set.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dff_set.v
+
+Inferred memory devices in process
+	in routine dff_set line 16 in file
+		'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dff_set.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     data_o_reg      | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dff_set.db:dff_set'
+Loaded 1 design.
+Current design is 'dff_set'.
+dff_set
+read_file -rtl ./src/CPU/dual_ram_template.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram_template.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram_template.v
+
+Inferred memory devices in process
+	in routine dual_ram_template line 18 in file
+		'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram_template.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|    r_data_o_reg     | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine dual_ram_template line 23 in file
+		'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram_template.v'.
+================================================================================
+|    Register Name    |   Type    | Width  | Bus | MB | AR | AS | SR | SS | ST |
+================================================================================
+|       mem_reg       | Flip-flop | 131072 |  Y  | N  | N  | N  | N  | N  | N  |
+================================================================================
+Statistics for MUX_OPs
+==========================================================
+|   block name/line    | Inputs | Outputs | # sel inputs |
+==========================================================
+| dual_ram_template/20 |  4096  |   32    |      12      |
+==========================================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram_template.db:dual_ram_template'
+Loaded 1 design.
+Current design is 'dual_ram_template'.
+dual_ram_template
+read_file -rtl ./src/CPU/dual_ram.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram.v
+Error:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram.v:27: Variable 'w_data_reg' is the target of both blocking and nonblocking assignments in the same always block. (VER-134)
+*** Presto compilation terminated with 1 errors. ***
+Error: Can't read 'verilog' file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/dual_ram.v'. (UID-59)
+No designs were read
+read_file -rtl ./src/CPU/ex.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v
+Opening include file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/defines.v
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:155: signed to unsigned assignment occurs. (VER-318)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:207: signed to unsigned assignment occurs. (VER-318)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:115: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:171: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:310: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:332: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:353: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:375: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:404: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v:435: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+
+Statistics for case statements in always block at line 104 in file
+	'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|           113            |    auto/auto     |
+|           115            |    auto/auto     |
+|           171            |    auto/auto     |
+|           237            |    auto/auto     |
+|           305            |    auto/auto     |
+|           310            |    auto/auto     |
+|           332            |    auto/auto     |
+|           353            |    auto/auto     |
+|           375            |    auto/auto     |
+|           395            |    auto/auto     |
+|           404            |    auto/auto     |
+|           435            |    auto/auto     |
+===============================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ex.db:ex'
+Loaded 1 design.
+Current design is 'ex'.
+ex
+read_file -rtl ./src/CPU/id_ex.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id_ex.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id_ex.v
+Opening include file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/defines.v
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id_ex.db:id_ex'
+Loaded 1 design.
+Current design is 'id_ex'.
+id_ex
+read_file -rtl ./src/CPU/id.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.v
+Opening include file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/defines.v
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.v:81: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.v:113: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.v:113: 'Case' statement is full and has only one nontrivial branch; it will be inlined. (ELAB-335)
+
+Statistics for case statements in always block at line 75 in file
+	'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            79            |    auto/auto     |
+|            81            |    auto/auto     |
+|           137            |    auto/auto     |
+|           190            |    auto/auto     |
+|           213            |    auto/auto     |
+===============================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/id.db:id'
+Loaded 1 design.
+Current design is 'id'.
+id
+read_file -rtl ./src/CPU/if_id.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/if_id.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/if_id.v
+Opening include file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/defines.v
+
+Inferred memory devices in process
+	in routine if_id line 38 in file
+		'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/if_id.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|    rom_flag_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/if_id.db:if_id'
+Loaded 1 design.
+Current design is 'if_id'.
+if_id
+read_file -rtl ./src/CPU/pc_rom.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/pc_rom.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/pc_rom.v
+
+Inferred memory devices in process
+	in routine pc_rom line 13 in file
+		'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/pc_rom.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      pc_o_reg       | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/pc_rom.db:pc_rom'
+Loaded 1 design.
+Current design is 'pc_rom'.
+pc_rom
+read_file -rtl ./src/CPU/ram.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ram.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ram.v
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/ram.db:ram'
+Loaded 1 design.
+Current design is 'ram'.
+ram
+read_file -rtl ./src/CPU/regs.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/regs.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/regs.v
+
+Inferred memory devices in process
+	in routine regs line 48 in file
+		'/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/regs.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      regs_reg       | Flip-flop | 1024  |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Statistics for MUX_OPs
+======================================================
+| block name/line  | Inputs | Outputs | # sel inputs |
+======================================================
+|     regs/31      |   32   |   32    |      5       |
+|     regs/42      |   32   |   32    |      5       |
+======================================================
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/regs.db:regs'
+Loaded 1 design.
+Current design is 'regs'.
+regs
+read_file -rtl ./src/CPU/rom.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/rom.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/rom.v
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/rom.db:rom'
+Loaded 1 design.
+Current design is 'rom'.
+rom
+read_file -rtl ./src/CPU/open_risc_v.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/open_risc_v.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/open_risc_v.v
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/open_risc_v.db:open_risc_v'
+Loaded 1 design.
+Current design is 'open_risc_v'.
+open_risc_v
+read_file -rtl ./src/CPU/open_risc_v_soc.v
+Information: Inferring file format verilog based on file name extension(s). (UID-1034)
+Loading verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/open_risc_v_soc.v'
+Running PRESTO HDLC
+Compiling source file /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/open_risc_v_soc.v
+Presto compilation completed successfully.
+Current design is now '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/src/CPU/open_risc_v_soc.db:open_risc_v_soc'
+Loaded 1 design.
+Current design is 'open_risc_v_soc'.
+open_risc_v_soc
+##analize all relative design files
+analyze -format verilog ./src/CPU/ctrl.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/ctrl.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/defines.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/defines.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/dff_set.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/dff_set.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/dual_ram_template.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/dual_ram_template.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/dual_ram.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/dual_ram.v
+Error:  ./src/CPU/dual_ram.v:27: Variable 'w_data_reg' is the target of both blocking and nonblocking assignments in the same always block. (VER-134)
+*** Presto compilation terminated with 1 errors. ***
+0
+analyze -format verilog ./src/CPU/ex.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/ex.v
+Opening include file ./src/CPU/defines.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/id_ex.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/id_ex.v
+Opening include file ./src/CPU/defines.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/id.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/id.v
+Opening include file ./src/CPU/defines.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/if_id.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/if_id.v
+Opening include file ./src/CPU/defines.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/pc_rom.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/pc_rom.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/ram.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/ram.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/regs.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/regs.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/rom.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/rom.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/open_risc_v.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/open_risc_v.v
+Presto compilation completed successfully.
+1
+analyze -format verilog ./src/CPU/open_risc_v_soc.v
+Running PRESTO HDLC
+Compiling source file ./src/CPU/open_risc_v_soc.v
+Presto compilation completed successfully.
+1
+set DESIGN_NAME open_risc_v_soc
+open_risc_v_soc
+#set DESIGN_NAME mult
+elaborate $DESIGN_NAME
+Running PRESTO HDLC
+Presto compilation completed successfully. (open_risc_v_soc)
+Elaborated 1 design.
+Current design is now 'open_risc_v_soc'.
+Information: Building the design 'open_risc_v' instantiated from design 'open_risc_v_soc' with
+	the parameters "DATA_W=32,REG_ADDR_W=5,REG_D=32". (HDL-193)
+Presto compilation completed successfully. (open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32)
+Information: Building the design 'rom' instantiated from design 'open_risc_v_soc' with
+	the parameters "DATA_W=32,ADDR_W=12,ROM_NUM=4096". (HDL-193)
+Presto compilation completed successfully. (rom_DATA_W32_ADDR_W12_ROM_NUM4096)
+Information: Building the design 'ram' instantiated from design 'open_risc_v_soc' with
+	the parameters "DATA_W=32,ADDR_W=12,ROM_NUM=4096". (HDL-193)
+Presto compilation completed successfully. (ram_DATA_W32_ADDR_W12_ROM_NUM4096)
+Information: Building the design 'pc_rom' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32". (HDL-193)
+
+Inferred memory devices in process
+	in routine pc_rom_DATA_W32 line 13 in file
+		'./src/CPU/pc_rom.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      pc_o_reg       | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (pc_rom_DATA_W32)
+Information: Building the design 'if_id' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32". (HDL-193)
+
+Inferred memory devices in process
+	in routine if_id_DATA_W32 line 38 in file
+		'./src/CPU/if_id.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|    rom_flag_reg     | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (if_id_DATA_W32)
+Information: Building the design 'id' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32,REG_ADDR_W=5". (HDL-193)
+Warning:  ./src/CPU/id.v:81: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/id.v:113: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/id.v:113: 'Case' statement is full and has only one nontrivial branch; it will be inlined. (ELAB-335)
+
+Statistics for case statements in always block at line 75 in file
+	'./src/CPU/id.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            79            |    auto/auto     |
+|            81            |    auto/auto     |
+|           137            |    auto/auto     |
+|           190            |    auto/auto     |
+|           213            |    auto/auto     |
+===============================================
+Presto compilation completed successfully. (id_DATA_W32_REG_ADDR_W5)
+Information: Building the design 'regs' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32,REG_ADDR_W=5,REG_D=32". (HDL-193)
+
+Inferred memory devices in process
+	in routine regs_DATA_W32_REG_ADDR_W5_REG_D32 line 48 in file
+		'./src/CPU/regs.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      regs_reg       | Flip-flop | 1024  |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Statistics for MUX_OPs
+==========================================================================
+|           block name/line            | Inputs | Outputs | # sel inputs |
+==========================================================================
+| regs_DATA_W32_REG_ADDR_W5_REG_D32/31 |   32   |   32    |      5       |
+| regs_DATA_W32_REG_ADDR_W5_REG_D32/42 |   32   |   32    |      5       |
+==========================================================================
+Presto compilation completed successfully. (regs_DATA_W32_REG_ADDR_W5_REG_D32)
+Information: Building the design 'id_ex' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32,REG_ADDR_W=5". (HDL-193)
+Presto compilation completed successfully. (id_ex_DATA_W32_REG_ADDR_W5)
+Information: Building the design 'ex' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32,REG_ADDR_W=5". (HDL-193)
+Warning:  ./src/CPU/ex.v:155: signed to unsigned assignment occurs. (VER-318)
+Warning:  ./src/CPU/ex.v:207: signed to unsigned assignment occurs. (VER-318)
+Warning:  ./src/CPU/ex.v:115: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:171: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:310: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:332: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:353: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:375: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:404: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+Warning:  ./src/CPU/ex.v:435: DEFAULT branch of CASE statement cannot be reached. (ELAB-311)
+
+Statistics for case statements in always block at line 104 in file
+	'./src/CPU/ex.v'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|           113            |    auto/auto     |
+|           115            |    auto/auto     |
+|           171            |    auto/auto     |
+|           237            |    auto/auto     |
+|           305            |    auto/auto     |
+|           310            |    auto/auto     |
+|           332            |    auto/auto     |
+|           353            |    auto/auto     |
+|           375            |    auto/auto     |
+|           395            |    auto/auto     |
+|           404            |    auto/auto     |
+|           435            |    auto/auto     |
+===============================================
+Presto compilation completed successfully. (ex_DATA_W32_REG_ADDR_W5)
+Information: Building the design 'ctrl' instantiated from design 'open_risc_v_DATA_W32_REG_ADDR_W5_REG_D32' with
+	the parameters "DATA_W=32". (HDL-193)
+Presto compilation completed successfully. (ctrl_DATA_W32)
+Information: Building the design 'dual_ram' instantiated from design 'rom_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=32,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Information: Building the design 'dual_ram' instantiated from design 'ram_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=8,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Information: Building the design 'dff_set' instantiated from design 'if_id_DATA_W32' with
+	the parameters "DATA_W=32". (HDL-193)
+
+Inferred memory devices in process
+	in routine dff_set_DATA_W32 line 16 in file
+		'./src/CPU/dff_set.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     data_o_reg      | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (dff_set_DATA_W32)
+Information: Building the design 'dff_set' instantiated from design 'id_ex_DATA_W32_REG_ADDR_W5' with
+	the parameters "DATA_W=5". (HDL-193)
+
+Inferred memory devices in process
+	in routine dff_set_DATA_W5 line 16 in file
+		'./src/CPU/dff_set.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     data_o_reg      | Flip-flop |   5   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (dff_set_DATA_W5)
+Information: Building the design 'dff_set' instantiated from design 'id_ex_DATA_W32_REG_ADDR_W5' with
+	the parameters "DATA_W=1". (HDL-193)
+
+Inferred memory devices in process
+	in routine dff_set_DATA_W1 line 16 in file
+		'./src/CPU/dff_set.v'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     data_o_reg      | Flip-flop |   1   |  N  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (dff_set_DATA_W1)
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+# compile #
+# saif_map -start
+# compile #
+#current_design ./SRC/phy_cnt_master_rtl_netlist.v:$DESIGN_NAME
+#################################################
+# SET OPERTATING CONDITIONS
+#
+# FF corner: BCCOM 
+# SS corner: WCCOM
+#################################################
+#set_min_library tcbn28hpcbwp30p140ulvtssg0p9v0p9v0c.db -min_version tcbn28hpcbwp30p140ulvtff0p99v125c.db
+##need to check .lib to find exact corner name
+#set_operating_conditions -min ff0p99v125c -max  ssg0p9v0p9v0c
+##need to check .lib to find exact corner name
+set_operating_conditions -max slow
+Using operating conditions 'slow' found in library 'csmc018_max'.
+1
+##################################################
+#CLOCKING 
+#clk period 		time unit: 1ns
+#
+#lk uncertainty	time unit: 1ns	
+##################################################
+#set Tclk_BER 0.8
+#set Tclk_24M 42	
+#set TCU_24M 0.1
+set_units -time ns -capacitance pF -current mA -voltage V
+1
+set Tprd 12.5
+12.5
+set clk [get_ports clk]  
+{clk}
+set rst_n [get_ports rst]
+{rst}
+create_clock -n TCLK $clk -period $Tprd
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_dont_touch_network [get_clocks TCLK]
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_drive 0 $clk
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_dont_touch_network $rst_n 
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_drive 0 $rst_n 
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_ideal_network  $rst_n
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_input_delay [expr {$Tprd*0.2}] -clock TCLK [all_inputs]
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_output_delay [expr {$Tprd*0.2}] -clock TCLK [all_outputs]
+Warning: No output ports on design 'open_risc_v_soc'. (UID-17)
+Error: Value for list 'port_pin_list' must have 1 elements. (CMD-036)
+0
+link
+
+  Linking design 'open_risc_v_soc'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  * (27 designs)              /mnt/HD0-v1/ningning/CPU_DC/CPU_initial/open_risc_v_soc.db, etc
+  dw_foundation.sldb (library) /mnt/SSD0-v0/eda/synopsys/dc201903_SP5/syn/P-2019.03-SP5-4/libraries/syn/dw_foundation.sldb
+  csmc018_max (library)       /home/share/file_pdk/CSMC_0.18um_1.8V_5V/CSMC_0.18um_1.8V_5V/CSMC0181P6M9TlibG2_BE_V20C02/synopsys/csmc018_max.db
+  SRAM1KX32_CM8_slow (library) /mnt/HD0-v1/zhaoning/sram_db/SRAM1KX32_CM8_slow.db
+  SPRF256X64_CM4_WM1_slow (library) /mnt/HD0-v1/zhaoning/sram_db/SPRF256X64_CM4_WM1_slow.db
+  RD32X32_CM4_slow (library)  /mnt/HD0-v1/zhaoning/sram_db/RD32X32_CM4_slow.db
+
+Information: Building the design 'dual_ram' instantiated from design 'rom_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=32,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Information: Building the design 'dual_ram' instantiated from design 'ram_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=8,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Warning: Unable to resolve reference 'dual_ram' in 'rom_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Warning: Unable to resolve reference 'dual_ram' in 'ram_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+0
+#create_clock -name clk_DQS -period $Tclk_DQS [get_ports "DQS_RX"]
+#create_clock -name clk_BER -period $Tclk_BER [get_ports "BER_CK"]
+#create_clock -name clk_24M -period $Tclk_24M [get_ports "CLK_24M"]	
+################################digital clock generated by input clk################################################
+#create_generated_clock -name UACK -source CLK_24M [get_pins UART/num_reg[2]/Q] -divide_by 8
+#create_generated_clock -name clk_DQS_TX -source BER_CK [get_pins DQS_CLK_reg/Q] -edges {2 4 6}
+####################################################################################################################
+#set_fix_hold clk
+#set_clock_uncertainty $TCU [get_clocks "clk_DQS"]
+#set_clock_transition 0.01 [all_clocks]
+#set_dont_touch_network [get_clocks "clk_DQS"]
+#set_clock_latency 0.5 [all_clocks]
+set_clock_uncertainty [expr {$Tprd*0.08}] -setup [all_clocks]
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_clock_uncertainty 0 -hold [all_clocks]
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_clock_transition [expr {$Tprd*0.04}] [all_clocks]
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+#set_input_transition -max 0.03 [all_inputs]
+#set_input_transition -max 0.01 [get_ports "clk_i"]
+#set_input_transition -min 0.001 [all_inputs]
+#set_max_transition 0.11 [current_design]
+#set_max_transition 0.055 -clock [all_clocks]
+set_max_fanout 20 [all_inputs]
+1
+set_max_transition 1.5 [current_design]
+Current design is 'open_risc_v_soc'.
+1
+set_max_capacitance 0.75 [remove_from_collection [all_inputs] {clk rst} ]
+Error: Value for list 'object_list' must have 1 elements. (CMD-036)
+0
+set_fanout_load 1.0 [all_outputs]
+Warning: No output ports on design 'open_risc_v_soc'. (UID-17)
+Error: Value for list 'port_list' must have 1 elements. (CMD-036)
+0
+set_max_area 0
+1
+set_false_path -hold -from [remove_from_collection [all_inputs] $clk]
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+set_false_path -hold -to [all_outputs]
+Warning: No output ports on design 'open_risc_v_soc'. (UID-17)
+Error: Value for list '-to' must have 1 elements. (CMD-036)
+0
+##reason to set dont touch is to avoid clk-tree and logic optimized work overlapping##  
+#set_dont_touch_network [get_clocks "clk_BER"]
+#set_dont_touch_network [get_clocks "clk_24M"]
+#set_dont_touch_network [get_clocks "UACK"]
+#set_dont_touch [get_nets UART/i_rx_byte[*]]
+############################################################################## 
+# set_propagated_clock [all_clocks]
+###################################################
+#SET INPUT DELAY
+###################################################
+# set_input_delay 0.2 -clock clk_shaozhuang [all_inputs]
+#set_input_delay 0.4 -clock clk_shaozhuang [all_inputs]
+#################################################
+#Set Driving Cell
+#################################################
+#set_driving_cell -lib_cell INVD4BWP30P140ULVT [all_inputs]
+#set_driving_cell -lib_cell INVD0BWP30P140ULVT [get_ports D_CLK_I]
+#set_driving_cell -lib_cell INVD0BWP30P140ULVT [get_ports RST_N]
+##############remove assign########
+#set_fix_multiple_port_nets -feedthroughs -outputs -constants
+###################################################
+#Set Loading 
+#Load Capacitance 	Unit:1pf
+###################################################
+#set_load 0.00005 [all_outputs] 
+#set_load 0.3 [get_ports {DQ[*] DQS[*] D_CLK_O}]
+# Input Capcitance of an CKND4BWP12TLVT is 0.003
+###################################################
+#Set Constrain
+#Load Capacitance 	Unit:1pf
+###################################################
+# set_max_transition 0.6 [current_design]
+#set_max_delay 0.05 -from {U1} -through {U0} -to {U0}
+#set_max_delay 0.05 -from {U1} -to {U0}
+#set_false_path -from {TX_EN[*], MOD_SEL*, LO_SEL[*], DQS_G[*],PRBS_Test_EN}
+#set_false_path -to {DAC_EN_[*],TX_EN_[*],LO_SEL_[*]}
+##################################################
+# Compile command
+##################################################
+uniquify
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Information: Uniquified 6 instances of design 'dff_set_DATA_W32'. (OPT-1056)
+1
+set compile_auto_ungroup_delay_num_cells 0
+0
+compile_ultra
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Information: Performing power optimization. (PWR-850)
+Alib files are up-to-date.
+Information: Running optimization using a maximum of 8 cores. (OPT-1500)
+Information: Evaluating DesignWare library utilization. (UISN-27)
+
+============================================================================
+| DesignWare Building Block Library  |         Version         | Available |
+============================================================================
+| Basic DW Building Blocks           | P-2019.03-DWBB_201903.4 |     *     |
+| Licensed DW Building Blocks        | P-2019.03-DWBB_201903.4 |     *     |
+============================================================================
+
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Information: There are 718 potential problems in your design. Please run 'check_design' for more information. (LINT-99)
+
+  Simplifying Design 'open_risc_v_soc'
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[15]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[16]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[17]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[18]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[19]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[20]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[21]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[22]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[23]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_inst/data_o_reg[24]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[2]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[3]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[4]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[5]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[6]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[7]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[8]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[9]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[10]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[11]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[12]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[13]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[14]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[15]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[16]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[17]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[18]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[19]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[20]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[21]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[22]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[23]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[24]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[25]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[26]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[27]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[28]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[29]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[30]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_mem_rd_addr/data_o_reg[31]' will be removed. (OPT-1207)
+Information: The register 'open_risc_v0/id_ex0/dff_reg_wen/data_o_reg[0]' will be removed. (OPT-1207)
+
+Information: Building the design 'dual_ram' instantiated from design 'rom_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=32,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Information: Building the design 'dual_ram' instantiated from design 'ram_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=8,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Warning: Unable to resolve reference 'dual_ram' in 'rom_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Warning: Unable to resolve reference 'dual_ram' in 'ram_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Loaded alib file './alib-52_test/alib-52/csmc018_max.db.alib'
+  Building model 'DW01_NAND2'
+Information: Ungrouping hierarchy open_risc_v0 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/pc_rom0 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/if_id0 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id0 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/ctrl0 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/if_id0/dff_inst_addr before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_rd_addr before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_reg_wen before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_mem_rd_addr before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_op2 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_op1 before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_inst before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy open_risc_v0/id_ex0/dff_inst_addr before Pass 1 (OPT-776)
+Information: Ungrouping 14 of 19 hierarchies before Pass 1 (OPT-775)
+Information: State dependent leakage is now switched from on to off.
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'regs_DATA_W32_REG_ADDR_W5_REG_D32'
+Information: Added key list 'DesignWare' to design 'regs_DATA_W32_REG_ADDR_W5_REG_D32'. (DDB-72)
+Memory usage for J1 task 1501 Mbytes -- main task 1501 Mbytes.
+  Processing 'open_risc_v_soc'
+ Implement Synthetic for 'open_risc_v_soc'.
+Information: Added key list 'DesignWare' to design 'open_risc_v_soc'. (DDB-72)
+  Processing 'ram_DATA_W32_ADDR_W12_ROM_NUM4096'
+Memory usage for J2 task 1501 Mbytes -- main task 1501 Mbytes.
+  Processing 'ex_DATA_W32_REG_ADDR_W5'
+Information: Added key list 'DesignWare' to design 'ex_DATA_W32_REG_ADDR_W5'. (DDB-72)
+ Implement Synthetic for 'ex_DATA_W32_REG_ADDR_W5'.
+  Processing 'rom_DATA_W32_ADDR_W12_ROM_NUM4096'
+Warning: The design named rom_DATA_W32_ADDR_W12_ROM_NUM4096 has 46 out of 47 cells marked size-only, which may limit optimization. (OPT-301)
+Memory usage for J3 task 1501 Mbytes -- main task 1501 Mbytes.
+Information: Building the design 'dual_ram' instantiated from design 'rom_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=32,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Information: Building the design 'dual_ram' instantiated from design 'ram_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=8,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Warning: Unable to resolve reference 'dual_ram' in 'rom_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Warning: Unable to resolve reference 'dual_ram' in 'ram_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+Information: The library cell 'tielo' in the library 'csmc018_max' is not characterized for internal power. (PWR-536)
+Information: The library cell 'tiehi' in the library 'csmc018_max' is not characterized for internal power. (PWR-536)
+Information: The library cell 'bh01d1' in the library 'csmc018_max' is not characterized for internal power. (PWR-536)
+Information: The target library(s) contains cell(s), other than black boxes, that are not characterized for internal power. (PWR-24)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+Memory usage for J4 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J5 task 1501 Mbytes -- main task 1501 Mbytes.
+Information: Ungrouping hierarchy open_risc_v0/regs0 'regs_DATA_W32_REG_ADDR_W5_REG_D32' #insts = 4847. (OPT-777)
+Memory usage for J6 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J7 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J8 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J9 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J10 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J11 task 1501 Mbytes -- main task 1501 Mbytes.
+Memory usage for J12 task 1501 Mbytes -- main task 1501 Mbytes.
+  Mapping Optimization (Phase 1)
+  Mapping Optimization (Phase 2)
+Memory usage for J13 task 1501 Mbytes -- main task 1501 Mbytes.
+
+  Beginning Constant Register Removal
+  -----------------------------------
+
+  Beginning Global Optimizations
+  ------------------------------
+  Numerical Synthesis (Phase 1)
+  Numerical Synthesis (Phase 2)
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+
+  Beginning Isolate Ports
+  -----------------------
+
+  Beginning Delay Optimization
+  ----------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:20   11432.2      0.33       8.0     178.0                           6323315.5000
+    0:00:20   11432.8      0.00       0.0     178.0                           6316503.0000
+    0:00:20   11432.8      0.00       0.0     178.0                           6316503.0000
+    0:00:20   11426.8      0.00       0.0     178.0                           6314439.0000
+Memory usage for J14 task 1501 Mbytes -- main task 1501 Mbytes.
+
+  Beginning WLM Backend Optimization
+  --------------------------------------
+Memory usage for J15 task 1501 Mbytes -- main task 1501 Mbytes.
+    0:00:23   11399.5      0.00       0.0     177.9                           6247587.0000
+    0:00:23   11399.5      0.00       0.0     177.9                           6247587.0000
+    0:00:23   11399.5      0.00       0.0     177.9                           6247587.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+
+
+  Beginning Design Rule Fixing  (min_capacitance)  (max_transition)
+  ----------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:24   11322.0      0.00       0.0     119.2                           5361920.0000
+  Global Optimization (Phase 32)
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+    0:00:24   11312.8      0.00       0.0     116.2                           5351382.5000
+    0:00:24   11312.8      0.00       0.0     116.2                           5351382.5000
+
+
+  Beginning Leakage Power Optimization  (max_leakage_power 0)
+  ------------------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:24   11312.8      0.00       0.0     116.2                           5351382.5000
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+    0:00:26   11262.0      0.00       0.0      79.3                           4459234.5000
+    0:00:26   11262.0      0.00       0.0      79.3                           4459234.5000
+    0:00:26   11262.0      0.00       0.0      79.3                           4459234.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:00:27   11261.2      0.00       0.0      79.4                           4455131.5000
+    0:00:27   11240.0      0.00       0.0      79.4                           4454951.0000
+    0:00:27   11240.0      0.00       0.0      79.4                           4454951.0000
+    0:00:27   11240.0      0.00       0.0      79.4                           4454951.0000
+    0:00:28   11238.8      0.00       0.0      79.4                           4452885.5000
+    0:00:28   11232.5      0.00       0.0      79.4                           4445689.0000
+    0:00:28   11232.5      0.00       0.0      79.4                           4445689.0000
+    0:00:28   11232.5      0.00       0.0      79.4                           4445689.0000
+    0:00:28   11232.5      0.00       0.0      79.4                           4445689.0000
+    0:00:29   11232.5      0.00       0.0      79.4                           4445689.0000
+    0:00:29   11232.5      0.00       0.0      79.4                           4445689.0000
+    0:00:29   11228.2      0.00       0.0      79.4                           4442223.0000
+Loading db file '/home/share/file_pdk/CSMC_0.18um_1.8V_5V/CSMC_0.18um_1.8V_5V/CSMC0181P6M9TlibG2_BE_V20C02/synopsys/csmc018_max.db'
+Loading db file '/mnt/HD0-v1/zhaoning/sram_db/SRAM1KX32_CM8_slow.db'
+Loading db file '/mnt/HD0-v1/zhaoning/sram_db/SPRF256X64_CM4_WM1_slow.db'
+Loading db file '/mnt/HD0-v1/zhaoning/sram_db/RD32X32_CM4_slow.db'
+
+
+Note: Symbol # after min delay cost means estimated hold TNS across all active scenarios 
+
+
+  Optimization Complete
+  ---------------------
+Warning: Design 'open_risc_v_soc' contains 1 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+     Net 'open_risc_v0/ex0/net280': 1182 load(s), 1 driver(s), 5 inout(s)
+Information: Building the design 'dual_ram' instantiated from design 'rom_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=32,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Information: Building the design 'dual_ram' instantiated from design 'ram_DATA_W32_ADDR_W12_ROM_NUM4096' with
+	the parameters "DATA_W=8,ADDR_W=12,MEM_NUM=4096". (HDL-193)
+Warning: Cannot find the design 'dual_ram' in the library 'WORK'. (LBR-1)
+Warning: Unable to resolve reference 'dual_ram' in 'rom_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Warning: Unable to resolve reference 'dual_ram' in 'ram_DATA_W32_ADDR_W12_ROM_NUM4096'. (LINK-5)
+Information: State dependent leakage is now switched from off to on.
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated black box outputs. (PWR-428)
+1
+#compile_ultra -timing_high_effort_script
+#compile -map_effort high
+#compile -only_design_rule -incremental_mapping
+#compile -ungroup_all 
+if { [file isdirectory $log_path] == 0} {    
+    file mkdir $log_path
+} 
+if { [file isdirectory $db_path] == 0} {    
+    file mkdir $db_path
+} 
+report_timing -path full -delay min -max_paths 10 -nworst 10 > ${log_path}${DESIGN_NAME}.holdtiming_min
+report_timing -path full -delay max -max_paths 10 -nworst 10 > ${log_path}${DESIGN_NAME}.setuptiming_max
+report_area -hierarchy > ${log_path}${DESIGN_NAME}.area
+report_resources > ${log_path}${DESIGN_NAME}.resources
+report_constraint -verbose > ${log_path}${DESIGN_NAME}.constraint
+report_port > ${log_path}${DESIGN_NAME}.port
+report_power > ${log_path}${DESIGN_NAME}.power
+check_design > ${log_path}${DESIGN_NAME}.check_design
+check_design > ${log_path}${DESIGN_NAME}.check_timing
+report_timing -max_paths 1000 > ${log_path}timing_1000
+write -hierarchy -format verilog -output ${db_path}${DESIGN_NAME}.vg
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Writing verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/SIM/open_risc_v_soc.vg'.
+Warning: Verilog 'assign' or 'tran' statements are written out. (VO-4)
+Warning: Verilog writer has added 20 nets to module open_risc_v_soc using SYNOPSYS_UNCONNECTED_ as prefix.  Please use the change_names command to make the correct changes before invoking the verilog writer.  (VO-11)
+1
+write_sdf -context verilog ${db_path}${DESIGN_NAME}.sdf
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Information: Annotated 'cell' delays are assumed to include load delay. (UID-282)
+Information: Writing timing information to file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/SIM/open_risc_v_soc.sdf'. (WT-3)
+Warning: Design contains black-box components.  These cells will have no timing information. (WT-7)
+1
+write_sdc  ${db_path}${DESIGN_NAME}.sdc
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+1
+write -hierarchy -out ${db_path}${DESIGN_NAME}.ddc
+Warning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Writing ddc file 'SIM/open_risc_v_soc.ddc'.
+1
+write -f verilog -h -o ${db_path}${DESIGN_NAME}.vWarning: Design 'open_risc_v_soc' has '2' unresolved references. For more detailed information, use the "link" command. (UID-341)
+Writing verilog file '/mnt/HD0-v1/ningning/CPU_DC/CPU_initial/SIM/open_risc_v_soc.v'.
+Warning: Verilog 'assign' or 'tran' statements are written out. (VO-4)
+Warning: Verilog writer has added 20 nets to module open_risc_v_soc using SYNOPSYS_UNCONNECTED_ as prefix.  Please use the change_names command to make the correct changes before invoking the verilog writer.  (VO-11)
+1
+1
+dc_shell> 
