@@ -2,3 +2,5 @@
 *.o
 *.ko
 *.obj
+*.bin
+*.dump
