@@ -1,86 +1,50 @@
-module ram #(
-    parameter   DATA_W=32,
-    parameter   ADDR_W=12,
-    parameter   ROM_NUM=4096
-)(
-    input   wire                clk,
-    input   wire                rst,
-    //read to id
-    input   wire                ren,
-    input   wire[DATA_W-1:0]    r_addr_i,
-    output  wire[DATA_W-1:0]    r_data_o, 
-    //write from ex
-    input   wire[3:0]           wen,     //4 bytes
-    input   wire[DATA_W-1:0]    w_addr_i,
-    input   wire[DATA_W-1:0]    w_data_i
-  
-);
+ /*                                                                      
+ Copyright 2019 Blue Liang, liangkangnan@163.com
+                                                                         
+ Licensed under the Apache License, Version 2.0 (the "License");         
+ you may not use this file except in compliance with the License.        
+ You may obtain a copy of the License at                                 
+                                                                         
+     http://www.apache.org/licenses/LICENSE-2.0                          
+                                                                         
+ Unless required by applicable law or agreed to in writing, software    
+ distributed under the License is distributed on an "AS IS" BASIS,       
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and     
+ limitations under the License.                                          
+ */
 
-wire[ADDR_W-1:0]  w_addr=w_addr_i[13:2];    //duiqi--low 2bits:00  means /4
-wire[ADDR_W-1:0]  r_addr=r_addr_i[13:2];
+`include "../core/defines.v"
 
-//byte 0
-dual_ram #(
-    .DATA_W     (   8               ),   //1 byte
-    .ADDR_W     (   ADDR_W          ),
-    .MEM_NUM    (   ROM_NUM         )
-)ram_byte0(
-    .clk        (   clk             ),
-    .rst        (   rst             ),
-    .wen        (   wen[0]          ),
-    .w_addr_i   (   w_addr          ),  
-    .w_data_i   (   w_data_i[7:0]   ),
-    .ren        (   ren             ),
-    .r_addr_i   (   r_addr          ),  
-    .r_data_o   (   r_data_o[7:0]   )
-);
+// ram module
+module ram(
 
-//byte 1
-dual_ram #(
-    .DATA_W     (   8               ),
-    .ADDR_W     (   ADDR_W          ),
-    .MEM_NUM    (   ROM_NUM         )
-)ram_byte1(
-    .clk        (   clk             ),
-    .rst        (   rst             ),
-    .wen        (   wen[1]          ),
-    .w_addr_i   (   w_addr          ),
-    .w_data_i   (   w_data_i[15:8]  ),
-    .ren        (   ren             ),
-    .r_addr_i   (   r_addr          ),
-    .r_data_o   (   r_data_o[15:8]  )
-);
+    input wire clk,
+    input wire rst,
 
-//byte 2
-dual_ram #(
-    .DATA_W     (   8               ),
-    .ADDR_W     (   ADDR_W          ),
-    .MEM_NUM    (   ROM_NUM         )
-)ram_byte2(
-    .clk        (   clk             ),
-    .rst        (   rst             ),
-    .wen        (   wen[2]          ),
-    .w_addr_i   (   w_addr          ),
-    .w_data_i   (   w_data_i[23:16] ),
-    .ren        (   ren             ),
-    .r_addr_i   (   r_addr          ),
-    .r_data_o   (   r_data_o[23:16] )
-);
+    input wire we_i,                   // write enable
+    input wire[`MemAddrBus] addr_i,    // addr
+    input wire[`MemBus] data_i,
 
-//byte 3
-dual_ram #(
-    .DATA_W     (   8               ),
-    .ADDR_W     (   ADDR_W          ),
-    .MEM_NUM    (   ROM_NUM         )
-)ram_byte3(
-    .clk        (   clk             ),
-    .rst        (   rst             ),
-    .wen        (   wen[3]          ),
-    .w_addr_i   (   w_addr          ),
-    .w_data_i   (   w_data_i[31:24] ),
-    .ren        (   ren             ),
-    .r_addr_i   (   r_addr          ),
-    .r_data_o   (   r_data_o[31:24] )
-);
+    output reg[`MemBus] data_o         // read data
+
+    );
+
+    reg[`MemBus] _ram[0:`MemNum - 1];
+
+
+    always @ (posedge clk) begin
+        if (we_i == `WriteEnable) begin
+            _ram[addr_i[31:2]] <= data_i;
+        end
+    end
+
+    always @ (*) begin
+        if (rst == `RstEnable) begin
+            data_o = `ZeroWord;
+        end else begin
+            data_o = _ram[addr_i[31:2]];
+        end
+    end
 
 endmodule

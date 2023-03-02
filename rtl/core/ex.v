@@ -1,568 +1,875 @@
-/***********************************************
-no mul,div,INST_NOP_OP,INST_FENCE,INST_CSR
-***********************************************/
+ /*                                                                      
+ Copyright 2019 Blue Liang, liangkangnan@163.com
+                                                                         
+ Licensed under the Apache License, Version 2.0 (the "License");         
+ you may not use this file except in compliance with the License.        
+ You may obtain a copy of the License at                                 
+                                                                         
+     http://www.apache.org/licenses/LICENSE-2.0                          
+                                                                         
+ Unless required by applicable law or agreed to in writing, software    
+ distributed under the License is distributed on an "AS IS" BASIS,       
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and     
+ limitations under the License.                                          
+ */
 
 `include "defines.v"
 
-module ex #(
-    parameter DATA_W=32,
-    parameter REG_ADDR_W=5
-)(
-    input   wire    clk,
-    input   wire    rst,
-    //from id_ex
-    input   wire[DATA_W-1:0]     inst_addr_i,
-    input   wire[DATA_W-1:0]     inst_i,
-    input   wire[DATA_W-1:0]     op1_i,  
-    input   wire[DATA_W-1:0]     op2_i,
-    input   wire[REG_ADDR_W-1:0] rd_addr_i, 
-    input   wire                 reg_wen_i, 
-    //input  wire[DATA_W-1:0]    base_addr_i,
-    //input  wire[DATA_W-1:0]    addr_offset_i,  
-    //to reg
-    output  reg[REG_ADDR_W-1:0] rd_addr_o,
-    output  reg[DATA_W-1:0]     rd_data_o,
-    output  reg                 rd_wen_o,
-    //to ctrl(jump,clean pipeline)
-    output  reg[DATA_W-1:0]     jump_addr_o,
-    output  reg                 jump_en_o,
-    output  reg                 hold_flag_o,
-    //read from RAM(mem)
-    input   wire[DATA_W-1:0]    mem_rd_data_i,
-    //send from id_ex
-    input   wire[DATA_W-1:0]    mem_rd_addr_i,
-    //write to RAM(mem)
-    output  reg[3:0]            mem_wr_sel_o,   //wen which byte select
-    output  reg[DATA_W-1:0]     mem_wr_addr_o,
-    output  reg[DATA_W-1:0]     mem_wr_data_o
-);
+// 执行模块
+// 纯组合逻辑电路
+module ex(
 
-//common
-wire[6:0]   opcode;  //6-0
-wire[4:0]   rd;      //11-7
-wire[2:0]   funct3;   //14-12
-wire[4:0]   rs1;     //19-15
-//I instrustion
-wire[11:0]  imm;     //31-20
-//R instruction
-wire[4:0]   rs2;     //24-20
-wire[11:0]  funct7;   //31-25
-//B instruction
-wire[31:0]  imm_B;
-//L
-wire[1:0]   mem_load_index_L;
-//S
-wire[DATA_W-1:0]  imm_S;
-wire[1:0]   mem_store_index_S;
+    input wire rst,
+
+    // from id
+    input wire[`InstBus] inst_i,            // 指令内容
+    input wire[`InstAddrBus] inst_addr_i,   // 指令地址
+    input wire reg_we_i,                    // 是否写通用寄存器
+    input wire[`RegAddrBus] reg_waddr_i,    // 写通用寄存器地址
+    input wire[`RegBus] reg1_rdata_i,       // 通用寄存器1输入数据
+    input wire[`RegBus] reg2_rdata_i,       // 通用寄存器2输入数据
+    input wire csr_we_i,                    // 是否写CSR寄存器
+    input wire[`MemAddrBus] csr_waddr_i,    // 写CSR寄存器地址
+    input wire[`RegBus] csr_rdata_i,        // CSR寄存器输入数据
+    input wire int_assert_i,                // 中断发生标志
+    input wire[`InstAddrBus] int_addr_i,    // 中断跳转地址
+    input wire[`MemAddrBus] op1_i,
+    input wire[`MemAddrBus] op2_i,
+    input wire[`MemAddrBus] op1_jump_i,
+    input wire[`MemAddrBus] op2_jump_i,
+
+    // from mem
+    input wire[`MemBus] mem_rdata_i,        // 内存输入数据
+
+    // from div
+    input wire div_ready_i,                 // 除法运算完成标志
+    input wire[`RegBus] div_result_i,       // 除法运算结果
+    input wire div_busy_i,                  // 除法运算忙标志
+    input wire[`RegAddrBus] div_reg_waddr_i,// 除法运算结束后要写的寄存器地址
+
+    // to mem
+    output reg[`MemBus] mem_wdata_o,        // 写内存数据
+    output reg[`MemAddrBus] mem_raddr_o,    // 读内存地址
+    output reg[`MemAddrBus] mem_waddr_o,    // 写内存地址
+    output wire mem_we_o,                   // 是否要写内存
+    output wire mem_req_o,                  // 请求访问内存标志
+
+    // to regs
+    output wire[`RegBus] reg_wdata_o,       // 写寄存器数据
+    output wire reg_we_o,                   // 是否要写通用寄存器
+    output wire[`RegAddrBus] reg_waddr_o,   // 写通用寄存器地址
+
+    // to csr reg
+    output reg[`RegBus] csr_wdata_o,        // 写CSR寄存器数据
+    output wire csr_we_o,                   // 是否要写CSR寄存器
+    output wire[`MemAddrBus] csr_waddr_o,   // 写CSR寄存器地址
+
+    // to div
+    output wire div_start_o,                // 开始除法运算标志
+    output reg[`RegBus] div_dividend_o,     // 被除数
+    output reg[`RegBus] div_divisor_o,      // 除数
+    output reg[2:0] div_op_o,               // 具体是哪一条除法指令
+    output reg[`RegAddrBus] div_reg_waddr_o,// 除法运算结束后要写的寄存器地址
+
+    // to ctrl
+    output wire hold_flag_o,                // 是否暂停标志
+    output wire jump_flag_o,                // 是否跳转标志
+    output wire[`InstAddrBus] jump_addr_o   // 跳转目的地址
+
+    );
+
+    wire[1:0] mem_raddr_index;
+    wire[1:0] mem_waddr_index;
+    wire[`DoubleRegBus] mul_temp;
+    wire[`DoubleRegBus] mul_temp_invert;
+    wire[31:0] sr_shift;
+    wire[31:0] sri_shift;
+    wire[31:0] sr_shift_mask;
+    wire[31:0] sri_shift_mask;
+    wire[31:0] op1_add_op2_res;
+    wire[31:0] op1_jump_add_op2_jump_res;
+    wire[31:0] reg1_data_invert;
+    wire[31:0] reg2_data_invert;
+    wire op1_ge_op2_signed;
+    wire op1_ge_op2_unsigned;
+    wire op1_eq_op2;
+    reg[`RegBus] mul_op1;
+    reg[`RegBus] mul_op2;
+    wire[6:0] opcode;
+    wire[2:0] funct3;
+    wire[6:0] funct7;
+    wire[4:0] rd;
+    wire[4:0] uimm;
+    reg[`RegBus] reg_wdata;
+    reg reg_we;
+    reg[`RegAddrBus] reg_waddr;
+    reg[`RegBus] div_wdata;
+    reg div_we;
+    reg[`RegAddrBus] div_waddr;
+    reg div_hold_flag;
+    reg div_jump_flag;
+    reg[`InstAddrBus] div_jump_addr;
+    reg hold_flag;
+    reg jump_flag;
+    reg[`InstAddrBus] jump_addr;
+    reg mem_we;
+    reg mem_req;
+    reg div_start;
+
+    assign opcode = inst_i[6:0];
+    assign funct3 = inst_i[14:12];
+    assign funct7 = inst_i[31:25];
+    assign rd = inst_i[11:7];
+    assign uimm = inst_i[19:15];
+
+    assign sr_shift = reg1_rdata_i >> reg2_rdata_i[4:0];
+    assign sri_shift = reg1_rdata_i >> inst_i[24:20];
+    assign sr_shift_mask = 32'hffffffff >> reg2_rdata_i[4:0];
+    assign sri_shift_mask = 32'hffffffff >> inst_i[24:20];
+
+    assign op1_add_op2_res = op1_i + op2_i;
+    assign op1_jump_add_op2_jump_res = op1_jump_i + op2_jump_i;
+
+    assign reg1_data_invert = ~reg1_rdata_i + 1;
+    assign reg2_data_invert = ~reg2_rdata_i + 1;
+
+    // 有符号数比较
+    assign op1_ge_op2_signed = $signed(op1_i) >= $signed(op2_i);
+    // 无符号数比较
+    assign op1_ge_op2_unsigned = op1_i >= op2_i;
+    assign op1_eq_op2 = (op1_i == op2_i);
+
+    assign mul_temp = mul_op1 * mul_op2;
+    assign mul_temp_invert = ~mul_temp + 1;
+
+    assign mem_raddr_index = (reg1_rdata_i + {{20{inst_i[31]}}, inst_i[31:20]}) & 2'b11;
+    assign mem_waddr_index = (reg1_rdata_i + {{20{inst_i[31]}}, inst_i[31:25], inst_i[11:7]}) & 2'b11;
+
+    assign div_start_o = (int_assert_i == `INT_ASSERT)? `DivStop: div_start;
+
+    assign reg_wdata_o = reg_wdata | div_wdata;
+    // 响应中断时不写通用寄存器
+    assign reg_we_o = (int_assert_i == `INT_ASSERT)? `WriteDisable: (reg_we || div_we);
+    assign reg_waddr_o = reg_waddr | div_waddr;
+
+    // 响应中断时不写内存
+    assign mem_we_o = (int_assert_i == `INT_ASSERT)? `WriteDisable: mem_we;
+
+    // 响应中断时不向总线请求访问内存
+    assign mem_req_o = (int_assert_i == `INT_ASSERT)? `RIB_NREQ: mem_req;
+
+    assign hold_flag_o = hold_flag || div_hold_flag;
+    assign jump_flag_o = jump_flag || div_jump_flag || ((int_assert_i == `INT_ASSERT)? `JumpEnable: `JumpDisable);
+    assign jump_addr_o = (int_assert_i == `INT_ASSERT)? int_addr_i: (jump_addr | div_jump_addr);
+
+    // 响应中断时不写CSR寄存器
+    assign csr_we_o = (int_assert_i == `INT_ASSERT)? `WriteDisable: csr_we_i;
+    assign csr_waddr_o = csr_waddr_i;
 
 
-
-assign opcode   =inst_i[6:0]    ;
-assign rd       =inst_i[11:7]   ;
-assign funct3   =inst_i[14:12]  ;
-assign rs1      =inst_i[19:15]  ;
-//I
-assign imm      =inst_i[31:20]  ;
-//R
-assign rs2      =inst_i[24:20]  ;
-assign funct7    =inst_i[31:25]  ;    //R and I
-//B
-//The low part bu 1'b0, the high part bu sign bit, imm is 32 bit because address is 32bit
-assign imm_B    ={{19{inst_i[31]}},inst_i[31],inst_i[7],inst_i[30:25],inst_i[11:8],1'b0}; 
-//L
-assign mem_load_index_L=mem_rd_addr_i[1:0];
-//S
-assign imm_S    ={{21{inst_i[31]}},inst_i[30:25],inst_i[11:7]};
-assign mem_store_index_S=mem_wr_addr_o[1:0];
-
-
-//BNE, BEQ
-wire op1_i_equal_op2_i;
-assign op1_i_equal_op2_i=(op1_i==op2_i)?1'b1:1'b0;  //== !=
-//less than signed:INST_SLTI(I), INST_SLT(R), INST_BLT,INST_BGE(B)
-wire op1_i_less_op2_i_signed;                       //< >=
-assign op1_i_less_op2_i_signed=($signed(op1_i)<$signed(op2_i))?1'b1:1'b0;
-//less than unsigned:INST_SLTIU(I), INST_SLTU(R), INST_BLTU,INST_BGEU(B)
-wire op1_i_less_op2_i_unsigned;                     //< >=
-assign op1_i_less_op2_i_unsigned=(op1_i<op2_i)?1'b1:1'b0;
-
-//INST_MUL else
-wire[31:0] op1_i_oppo;
-wire[31:0] op2_i_oppo;
-assign op1_i_oppo = ~op1_i + 1;
-assign op2_i_oppo = ~op2_i + 1;
-
-wire[2*DATA_W-1:0] mul_result;    //Xlen*Xlen=2Xlen
-wire[2*DATA_W-1:0] mul_result_oppo;
-assign mul_result = mul_op1 * mul_op2;
-assign mul_result_oppo = ~mul_result + 1;
-
-// /******************ALU*****************/
-// wire[DATA_W-1:0]    op1_i_add_op2_i;
-// wire[DATA_W-1:0]    op1_i_and_op2_i;
-// wire[DATA_W-1:0]    op1_i_xor_op2_i;
-// wire[DATA_W-1:0]    op1_i_or_op2_i;
-// wire[DATA_W-1:0]    op1_i_shift_left_op2_i;
-// wire[DATA_W-1:0]    op1_i_shift_right_op2_i;
-// wire[DATA_W-1:0]    base_addr_add_addr_offset;
-
-// // wire[DATA_W-1:0]    base_addr_i;
-// // wire[DATA_W-1:0]    addr_offset_i;
-
-// assign  op1_i_add_op2_i             =op1_i + op2_i;
-// assign  op1_i_and_op2_i             =op1_i & op2_i;
-// assign  op1_i_xor_op2_i             =op1_i ^ op2_i;
-// assign  op1_i_or_op2_i              =op1_i | op2_i;
-// assign  op1_i_shift_left_op2_i      =op1_i << op2_i[4:0];
-// assign  op1_i_shift_right_op2_i     =op1_i >> op2_i[4:0];
-// assign  base_addr_add_addr_offset   =base_addr_i + addr_offset_i;
-
-
-// mult
-always @ (*) begin
-    if ((opcode == `INST_TYPE_R_M) && (funct7 == 7'b0000001)) begin
-        case (funct3)
-            `INST_MUL, `INST_MULHU: begin
-                mul_op1 = op1_i;
-                mul_op2 = op2_i;
-            end
-            `INST_MULHSU: begin
-                mul_op1 = (op1_i[31] == 1'b1)? (op1_i_oppo): op1_i;
-                mul_op2 = op2_i;
-            end
-            `INST_MULH: begin
-                mul_op1 = (op1_i[31] == 1'b1)? (op1_i_oppo): op1_i;
-                mul_op2 = (op2_i[31] == 1'b1)? (op2_i_oppo): op2_i;
-            end
-            default: begin
-                mul_op1 = op1_i;
-                mul_op2 = op2_i;
-            end
-        endcase
-    end else begin
-        mul_op1 = op1_i;
-        mul_op2 = op2_i;
-    end
-end
-
-
-
-always @(*) begin
-    jump_addr_o =32'd0;
-    jump_en_o   ='d0;
-    hold_flag_o ='d0;
-
-    mem_wr_sel_o =4'b0;
-    mem_wr_addr_o=32'b0;
-    mem_wr_data_o=32'b0;
-
-    case(opcode)
-        `INST_TYPE_I:begin
-            case(funct3)
-                `INST_ADDI:begin            //ADDI: add reg and imm
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i+op2_i;
-                    rd_wen_o=1'd1;
+    // 处理乘法指令
+    always @ (*) begin
+        if ((opcode == `INST_TYPE_R_M) && (funct7 == 7'b0000001)) begin
+            case (funct3)
+                `INST_MUL, `INST_MULHU: begin
+                    mul_op1 = reg1_rdata_i;
+                    mul_op2 = reg2_rdata_i;
                 end
-                `INST_SLTI:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o={31'd0,op1_i_less_op2_i_signed};
-                    rd_wen_o=1'd1;
+                `INST_MULHSU: begin
+                    mul_op1 = (reg1_rdata_i[31] == 1'b1)? (reg1_data_invert): reg1_rdata_i;
+                    mul_op2 = reg2_rdata_i;
                 end
-                `INST_SLTIU:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o={31'd0,op1_i_less_op2_i_unsigned};
-                    rd_wen_o=1'd1;
+                `INST_MULH: begin
+                    mul_op1 = (reg1_rdata_i[31] == 1'b1)? (reg1_data_invert): reg1_rdata_i;
+                    mul_op2 = (reg2_rdata_i[31] == 1'b1)? (reg2_data_invert): reg2_rdata_i;
                 end
-                `INST_XORI:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i^op2_i;
-                    rd_wen_o=1'd1;
-                end
-                `INST_ORI:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i|op2_i;
-                    rd_wen_o=1'd1;
-                end
-                `INST_ANDI:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i&op2_i;
-                    rd_wen_o=1'd1;
-                end
-                `INST_SLLI:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=op1_i<<op2_i[4:0];  //5bit11111-32
-                    rd_wen_o=1'd1;
-                end
-                `INST_SRI:begin
-                    if(funct7[5]==1'b1) begin     //SRAI
-                        rd_addr_o=rd_addr_i;
-                        //rd_data_o=((32'hffff_ffff>>op2_i[4:0])&(op1_i>>op2_i[4:0]))|((~(32'hffff_ffff>>op2_i[4:0]))&{32{op1_i[31]}});
-                        rd_data_o=$signed(op1_i)>>>op2_i[4:0]; 
-                        rd_wen_o=1'd1;
-                    end else begin               //SRLI
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i>>op2_i[4:0];
-                        rd_wen_o=1'd1;
-                    end
-                end
-                default:begin
-                    rd_addr_o=5'd0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
+                default: begin
+                    mul_op1 = reg1_rdata_i;
+                    mul_op2 = reg2_rdata_i;
                 end
             endcase
+        end else begin
+            mul_op1 = reg1_rdata_i;
+            mul_op2 = reg2_rdata_i;
         end
-        `INST_TYPE_R_M:begin
-            if(funct7==7'b0000000 || funct7==7'b0100000)begin
-                case(funct3)
-                    `INST_ADD_SUB:begin             //R-ADD/SUB: operate reg and reg
-                        if(funct7[5]==1'b0)begin //add
-                            rd_addr_o=rd_addr_i;
-                            rd_data_o=op1_i+op2_i;
-                            rd_wen_o=1'd1;
-                        end else begin              //sub
-                            rd_addr_o=rd_addr_i;
-                            rd_data_o=op1_i-op2_i;  //rs1-rs2(R)!
-                            rd_wen_o=1'd1;
-                        end
+    end
+
+    // 处理除法指令
+    always @ (*) begin
+        div_dividend_o = reg1_rdata_i;
+        div_divisor_o = reg2_rdata_i;
+        div_op_o = funct3;
+        div_reg_waddr_o = reg_waddr_i;
+        if ((opcode == `INST_TYPE_R_M) && (funct7 == 7'b0000001)) begin
+            div_we = `WriteDisable;
+            div_wdata = `ZeroWord;
+            div_waddr = `ZeroWord;
+            case (funct3)
+                `INST_DIV, `INST_DIVU, `INST_REM, `INST_REMU: begin
+                    div_start = `DivStart;
+                    div_jump_flag = `JumpEnable;
+                    div_hold_flag = `HoldEnable;
+                    div_jump_addr = op1_jump_add_op2_jump_res;
+                end
+                default: begin
+                    div_start = `DivStop;
+                    div_jump_flag = `JumpDisable;
+                    div_hold_flag = `HoldDisable;
+                    div_jump_addr = `ZeroWord;
+                end
+            endcase
+        end else begin
+            div_jump_flag = `JumpDisable;
+            div_jump_addr = `ZeroWord;
+            if (div_busy_i == `True) begin
+                div_start = `DivStart;
+                div_we = `WriteDisable;
+                div_wdata = `ZeroWord;
+                div_waddr = `ZeroWord;
+                div_hold_flag = `HoldEnable;
+            end else begin
+                div_start = `DivStop;
+                div_hold_flag = `HoldDisable;
+                if (div_ready_i == `DivResultReady) begin
+                    div_wdata = div_result_i;
+                    div_waddr = div_reg_waddr_i;
+                    div_we = `WriteEnable;
+                end else begin
+                    div_we = `WriteDisable;
+                    div_wdata = `ZeroWord;
+                    div_waddr = `ZeroWord;
+                end
+            end
+        end
+    end
+
+    // 执行
+    always @ (*) begin
+        reg_we = reg_we_i;
+        reg_waddr = reg_waddr_i;
+        mem_req = `RIB_NREQ;
+        csr_wdata_o = `ZeroWord;
+
+        case (opcode)
+            `INST_TYPE_I: begin
+                case (funct3)
+                    `INST_ADDI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = op1_add_op2_res;
                     end
-                    `INST_SLL:begin             
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i<<op2_i[4:0];  //5bit11111-32
-                        rd_wen_o=1'd1;
+                    `INST_SLTI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = {32{(~op1_ge_op2_signed)}} & 32'h1;
                     end
-                    `INST_SLT:begin            
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o={31'd0,op1_i_less_op2_i_signed};
-                        rd_wen_o=1'd1;
+                    `INST_SLTIU: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = {32{(~op1_ge_op2_unsigned)}} & 32'h1;
                     end
-                    `INST_SLTU:begin             
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o={31'd0,op1_i_less_op2_i_unsigned};
-                        rd_wen_o=1'd1;
+                    `INST_XORI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = op1_i ^ op2_i;
                     end
-                    `INST_XOR:begin           
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i^op2_i;
-                        rd_wen_o=1'd1;
+                    `INST_ORI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = op1_i | op2_i;
                     end
-                    `INST_SR:begin        
-                        if(funct7[5]==1'b1) begin     //SRA
-                            rd_addr_o=rd_addr_i;
-                            //rd_data_o=((32'hffff_ffff>>op2_i[4:0])&(op1_i>>op2_i[4:0]))|((~(32'hffff_ffff>>op2_i[4:0]))&{32{op1_i[31]}});
-                            rd_data_o=$signed(op1_i)>>>op2_i[4:0]; 
-                            rd_wen_o=1'd1;
-                        end else begin               //SRL
-                            rd_addr_o=rd_addr_i;
-                            rd_data_o=op1_i>>op2_i[4:0];
-                            rd_wen_o=1'd1;
-                        end
+                    `INST_ANDI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = op1_i & op2_i;
                     end
-                    `INST_OR:begin           
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i|op2_i;
-                        rd_wen_o=1'd1;
-                    end        
-                    `INST_AND:begin           
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=op1_i&op2_i;
-                        rd_wen_o=1'd1;
-                    end        
-                    default:begin
-                        rd_addr_o=5'd0;
-                        rd_data_o=32'd0;
-                        rd_wen_o=1'd0;
+                    `INST_SLLI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = reg1_rdata_i << inst_i[24:20];
                     end
-                endcase
-            end else if(funct7==7'b0000001) begin
-                case(funct3)
-                    `INST_MUL: begin
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=mul_result[31:0];     //low 32bits
-                        rd_wen_o=1'd1;
-                    end
-                    `INST_MULHU: begin
-                        rd_addr_o=rd_addr_i;
-                        rd_data_o=mul_result[63:32];   //high 32bits
-                        rd_wen_o=1'd1;
-                    end
-                    `INST_MULH: begin
-                        rd_addr_o=rd_addr_i;
-                        case ({op1_i[31], op2_i[31]})
-                            2'b00: begin
-                                rd_data_o = mul_result[63:32];
-                            end
-                            2'b11: begin
-                                rd_data_o = mul_result[63:32];
-                            end
-                            2'b10: begin
-                                rd_data_o = mul_result_oppo[63:32];
-                            end
-                            default: begin
-                                rd_data_o = mul_result_oppo[63:32];
-                            end
-                        endcase
-                        rd_wen_o=1'd1;
-                    end
-                    `INST_MULHSU: begin
-                        rd_addr_o=rd_addr_i;
-                        if (op1_i[31] == 1'b1) begin
-                            rd_data_o = mul_result_oppo[63:32];
+                    `INST_SRI: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        if (inst_i[30] == 1'b1) begin
+                            reg_wdata = (sri_shift & sri_shift_mask) | ({32{reg1_rdata_i[31]}} & (~sri_shift_mask));
                         end else begin
-                            rd_data_o = mul_result[63:32];
+                            reg_wdata = reg1_rdata_i >> inst_i[24:20];
                         end
-                        rd_data_o=op1_i^op2_i;
-                        rd_wen_o=1'd1;
                     end
                     default: begin
-                        rd_addr_o=5'd0;
-                        rd_data_o=32'd0;
-                        rd_wen_o=1'd0;
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
                     end
-                endcase                
+                endcase
             end
-        end
-        `INST_TYPE_B:begin
-            rd_addr_o=5'd0;
-            rd_data_o=32'd0;
-            rd_wen_o=1'd0;
-            case(funct3)
-                `INST_BEQ:begin   //==
-                    jump_addr_o =inst_addr_i+imm_B;
-                    jump_en_o   =op1_i_equal_op2_i;   //1 valid
-                    hold_flag_o =1'b0;      //wait for ctrl change value
-                end
-                `INST_BNE:begin   //!=
-                    jump_addr_o =inst_addr_i+imm_B;
-                    jump_en_o   =!op1_i_equal_op2_i;   //0 valid
-                    hold_flag_o =1'b0;      //wait for ctrl change value
-                end
-                `INST_BLT:begin   //<
-                    jump_addr_o =inst_addr_i+imm_B;
-                    jump_en_o   =op1_i_less_op2_i_signed;   //1 valid
-                    hold_flag_o =1'b0;      
-                end
-                `INST_BGE:begin   //>=
-                    jump_addr_o =inst_addr_i+imm_B;
-                    jump_en_o   =!op1_i_less_op2_i_signed;   //0 valid
-                    hold_flag_o =1'b0;      
-                end
-                `INST_BLTU:begin   //<
-                    jump_addr_o =inst_addr_i+imm_B;
-                    jump_en_o   =op1_i_less_op2_i_unsigned;   //1 valid
-                    hold_flag_o =1'b0;      
-                end
-                `INST_BGEU:begin   //>=
-                    jump_addr_o =inst_addr_i+imm_B;
-                    jump_en_o   =!op1_i_less_op2_i_unsigned;   //0 valid
-                    hold_flag_o =1'b0;      
-                end
-                default:begin
-                end
-            endcase
-        end
-        `INST_JAL:begin
-            //rd=PC+4, PC is inst_addr
-            rd_addr_o=rd_addr_i;
-            rd_data_o=inst_addr_i+32'd4;    
-            rd_wen_o=1'd1;
-            //PC=PC+imm
-            jump_addr_o =inst_addr_i+op1_i;            
-            jump_en_o   ='d1;
-            hold_flag_o ='d0;
-        end
-        `INST_JALR:begin
-            //rd=PC+4, PC is inst_addr
-            rd_addr_o=rd_addr_i;
-            rd_data_o=inst_addr_i+32'd4;    
-            rd_wen_o=1'd1;
-            //PC=rs1+imm
-            jump_addr_o =op1_i+op2_i;            
-            jump_en_o   ='d1;
-            hold_flag_o ='d0;
-        end        
-        `INST_LUI:begin
-            rd_addr_o=rd_addr_i;
-            //rd=imm<<12
-            rd_data_o=op1_i;    
-            rd_wen_o=1'd1;
-        end
-        `INST_AUIPC:begin
-            rd_addr_o=rd_addr_i;
-            //rd=PC+imm<<12
-            rd_data_o=inst_addr_i+op1_i;    
-            rd_wen_o=1'd1;
-        end
-        `INST_TYPE_L:begin
-            case(funct3)
-                `INST_LB:begin            
-                    rd_addr_o=rd_addr_i;
-                    //rd_data_o={{24{mem_rd_data_i[7]}},mem_rd_data_i[7:0]};
-                    rd_wen_o=1'd1;
-                    case(mem_load_index_L)
-                        2'b00:begin
-                            rd_data_o = {{24{mem_rd_data_i[7]}},mem_rd_data_i[7:0]};	
+            `INST_TYPE_R_M: begin
+                if ((funct7 == 7'b0000000) || (funct7 == 7'b0100000)) begin
+                    case (funct3)
+                        `INST_ADD_SUB: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            if (inst_i[30] == 1'b0) begin
+                                reg_wdata = op1_add_op2_res;
+                            end else begin
+                                reg_wdata = op1_i - op2_i;
+                            end
                         end
-                        2'b01:begin
-                            rd_data_o = {{24{mem_rd_data_i[15]}},mem_rd_data_i[15:8]};
+                        `INST_SLL: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = op1_i << op2_i[4:0];
                         end
-                        2'b10:begin
-                            rd_data_o = {{24{mem_rd_data_i[23]}},mem_rd_data_i[23:16]};
+                        `INST_SLT: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = {32{(~op1_ge_op2_signed)}} & 32'h1;
                         end
-                        2'b11:begin
-                            rd_data_o = {{24{mem_rd_data_i[31]}},mem_rd_data_i[31:24]};
+                        `INST_SLTU: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = {32{(~op1_ge_op2_unsigned)}} & 32'h1;
                         end
-                        default:begin
-                            rd_data_o = 32'b0;
+                        `INST_XOR: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = op1_i ^ op2_i;
                         end
-					endcase
-                end
-                `INST_LH:begin
-                    rd_addr_o=rd_addr_i;
-                    //rd_data_o={{16{mem_rd_data_i[15]}},mem_rd_data_i[15:0]};
-                    rd_wen_o=1'd1;
-                    case(mem_load_index_L[1])
-                        1'b0:begin
-                            rd_data_o = {{16{mem_rd_data_i[15]}},mem_rd_data_i[15:0]};	
+                        `INST_SR: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            if (inst_i[30] == 1'b1) begin
+                                reg_wdata = (sr_shift & sr_shift_mask) | ({32{reg1_rdata_i[31]}} & (~sr_shift_mask));
+                            end else begin
+                                reg_wdata = reg1_rdata_i >> reg2_rdata_i[4:0];
+                            end
                         end
-                        1'b1:begin
-                            rd_data_o = {{16{mem_rd_data_i[31]}},mem_rd_data_i[31:16]};
+                        `INST_OR: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = op1_i | op2_i;
                         end
-                        default:begin
-                            rd_data_o = 32'b0;
+                        `INST_AND: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = op1_i & op2_i;
+                        end
+                        default: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = `ZeroWord;
                         end
                     endcase
-                end
-                `INST_LW:begin
-                    rd_addr_o=rd_addr_i;
-                    rd_data_o=mem_rd_data_i;
-                    rd_wen_o=1'd1;
-                end
-                `INST_LBU:begin
-                    rd_addr_o=rd_addr_i;
-                    //rd_data_o={24'b0,mem_rd_data_i[7:0]};
-                    rd_wen_o=1'd1;
-                    case(mem_load_index_L)
-                        2'b00:begin
-                            rd_data_o = {24'b0,mem_rd_data_i[7:0]};	
+                end else if (funct7 == 7'b0000001) begin
+                    case (funct3)
+                        `INST_MUL: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = mul_temp[31:0];
                         end
-                        2'b01:begin
-                            rd_data_o = {24'b0,mem_rd_data_i[15:8]};
+                        `INST_MULHU: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = mul_temp[63:32];
                         end
-                        2'b10:begin
-                            rd_data_o = {24'b0,mem_rd_data_i[23:16]};
+                        `INST_MULH: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            case ({reg1_rdata_i[31], reg2_rdata_i[31]})
+                                2'b00: begin
+                                    reg_wdata = mul_temp[63:32];
+                                end
+                                2'b11: begin
+                                    reg_wdata = mul_temp[63:32];
+                                end
+                                2'b10: begin
+                                    reg_wdata = mul_temp_invert[63:32];
+                                end
+                                default: begin
+                                    reg_wdata = mul_temp_invert[63:32];
+                                end
+                            endcase
                         end
-                        2'b11:begin
-                            rd_data_o = {24'b0,mem_rd_data_i[31:24]};
+                        `INST_MULHSU: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            if (reg1_rdata_i[31] == 1'b1) begin
+                                reg_wdata = mul_temp_invert[63:32];
+                            end else begin
+                                reg_wdata = mul_temp[63:32];
+                            end
                         end
-                        default:begin
-                            rd_data_o = 32'b0;
-                        end
-                    endcase
-                end
-                `INST_LHU:begin
-                    rd_addr_o=rd_addr_i;
-                    //rd_data_o={16'b0,mem_rd_data_i[15:0]};
-                    rd_wen_o=1'd1;
-                    case(mem_load_index_L[1]) //二字节对齐 所以是第 1 位,第零位默认为0的，其实这里要做处理，
-                        1'b0:begin		//如果发现最低为不为零要进行硬件报异常(说明你程序员的代码没有二字节对齐，16位对齐)
-                            rd_data_o = {16'b0,mem_rd_data_i[15:0]};	
-                        end
-                        1'b1:begin
-                            rd_data_o = {16'b0,mem_rd_data_i[31:16]};
-                        end
-                        default:begin
-                            rd_data_o = 32'b0;
-                        end
-                    endcase
-                end
-                default:begin
-                    rd_addr_o=5'd0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
-                end
-            endcase
-        end
-        `INST_TYPE_S:begin
-            case(funct3)
-                `INST_SB:begin           
-                    rd_addr_o=5'b0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
-                    //save mem
-                    //mem_wr_sel_o =4'b0001;
-                    mem_wr_addr_o=op1_i+imm_S;
-                    //mem_wr_data_o=op2_i;
-                    case(mem_store_index_S)
-                        2'b00:begin
-                            mem_wr_data_o = {24'b0,op2_i[7:0]};
-                            mem_wr_sel_o  = 4'b0001;	
-                        end
-                        2'b01:begin
-                            mem_wr_data_o = {16'b0,op2_i[7:0],8'b0};
-                            mem_wr_sel_o  = 4'b0010;	
-                        end
-                        2'b10:begin
-                            mem_wr_data_o = {8'b0,op2_i[7:0],16'b0};
-                            mem_wr_sel_o  = 4'b0100;	
-                        end
-                        2'b11:begin
-                            mem_wr_data_o = {op2_i[7:0],24'b0};
-                            mem_wr_sel_o  = 4'b1000;	
-                        end
-                        default:begin
-                            mem_wr_data_o = 32'b0;
-                            mem_wr_sel_o  = 4'b0000;	
+                        default: begin
+                            jump_flag = `JumpDisable;
+                            hold_flag = `HoldDisable;
+                            jump_addr = `ZeroWord;
+                            mem_wdata_o = `ZeroWord;
+                            mem_raddr_o = `ZeroWord;
+                            mem_waddr_o = `ZeroWord;
+                            mem_we = `WriteDisable;
+                            reg_wdata = `ZeroWord;
                         end
                     endcase
+                end else begin
+                    jump_flag = `JumpDisable;
+                    hold_flag = `HoldDisable;
+                    jump_addr = `ZeroWord;
+                    mem_wdata_o = `ZeroWord;
+                    mem_raddr_o = `ZeroWord;
+                    mem_waddr_o = `ZeroWord;
+                    mem_we = `WriteDisable;
+                    reg_wdata = `ZeroWord;
                 end
-                `INST_SH:begin
-                    rd_addr_o=5'b0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
-
-                    //mem_wr_sel_o =4'b0011;
-                    mem_wr_addr_o=op1_i+imm_S;
-                    //mem_wr_data_o=op2_i;
-                    case(mem_store_index_S[1])
-                        1'b0:begin
-                            mem_wr_data_o = {16'b0,op2_i[15:0]};
-                            mem_wr_sel_o  = 4'b0011;	
+            end
+            `INST_TYPE_L: begin
+                case (funct3)
+                    `INST_LB: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        mem_req = `RIB_REQ;
+                        mem_raddr_o = op1_add_op2_res;
+                        case (mem_raddr_index)
+                            2'b00: begin
+                                reg_wdata = {{24{mem_rdata_i[7]}}, mem_rdata_i[7:0]};
+                            end
+                            2'b01: begin
+                                reg_wdata = {{24{mem_rdata_i[15]}}, mem_rdata_i[15:8]};
+                            end
+                            2'b10: begin
+                                reg_wdata = {{24{mem_rdata_i[23]}}, mem_rdata_i[23:16]};
+                            end
+                            default: begin
+                                reg_wdata = {{24{mem_rdata_i[31]}}, mem_rdata_i[31:24]};
+                            end
+                        endcase
+                    end
+                    `INST_LH: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        mem_req = `RIB_REQ;
+                        mem_raddr_o = op1_add_op2_res;
+                        if (mem_raddr_index == 2'b0) begin
+                            reg_wdata = {{16{mem_rdata_i[15]}}, mem_rdata_i[15:0]};
+                        end else begin
+                            reg_wdata = {{16{mem_rdata_i[31]}}, mem_rdata_i[31:16]};
                         end
-                        1'b1:begin
-                            mem_wr_data_o = {op2_i[15:0],16'b0};
-                            mem_wr_sel_o  = 4'b1100;	
+                    end
+                    `INST_LW: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        mem_req = `RIB_REQ;
+                        mem_raddr_o = op1_add_op2_res;
+                        reg_wdata = mem_rdata_i;
+                    end
+                    `INST_LBU: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        mem_req = `RIB_REQ;
+                        mem_raddr_o = op1_add_op2_res;
+                        case (mem_raddr_index)
+                            2'b00: begin
+                                reg_wdata = {24'h0, mem_rdata_i[7:0]};
+                            end
+                            2'b01: begin
+                                reg_wdata = {24'h0, mem_rdata_i[15:8]};
+                            end
+                            2'b10: begin
+                                reg_wdata = {24'h0, mem_rdata_i[23:16]};
+                            end
+                            default: begin
+                                reg_wdata = {24'h0, mem_rdata_i[31:24]};
+                            end
+                        endcase
+                    end
+                    `INST_LHU: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        mem_req = `RIB_REQ;
+                        mem_raddr_o = op1_add_op2_res;
+                        if (mem_raddr_index == 2'b0) begin
+                            reg_wdata = {16'h0, mem_rdata_i[15:0]};
+                        end else begin
+                            reg_wdata = {16'h0, mem_rdata_i[31:16]};
                         end
-                        default:begin
-                            mem_wr_data_o = 32'b0;
-                            mem_wr_sel_o  = 4'b0000;	
+                    end
+                    default: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                    end
+                endcase
+            end
+            `INST_TYPE_S: begin
+                case (funct3)
+                    `INST_SB: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        reg_wdata = `ZeroWord;
+                        mem_we = `WriteEnable;
+                        mem_req = `RIB_REQ;
+                        mem_waddr_o = op1_add_op2_res;
+                        mem_raddr_o = op1_add_op2_res;
+                        case (mem_waddr_index)
+                            2'b00: begin
+                                mem_wdata_o = {mem_rdata_i[31:8], reg2_rdata_i[7:0]};
+                            end
+                            2'b01: begin
+                                mem_wdata_o = {mem_rdata_i[31:16], reg2_rdata_i[7:0], mem_rdata_i[7:0]};
+                            end
+                            2'b10: begin
+                                mem_wdata_o = {mem_rdata_i[31:24], reg2_rdata_i[7:0], mem_rdata_i[15:0]};
+                            end
+                            default: begin
+                                mem_wdata_o = {reg2_rdata_i[7:0], mem_rdata_i[23:0]};
+                            end
+                        endcase
+                    end
+                    `INST_SH: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        reg_wdata = `ZeroWord;
+                        mem_we = `WriteEnable;
+                        mem_req = `RIB_REQ;
+                        mem_waddr_o = op1_add_op2_res;
+                        mem_raddr_o = op1_add_op2_res;
+                        if (mem_waddr_index == 2'b00) begin
+                            mem_wdata_o = {mem_rdata_i[31:16], reg2_rdata_i[15:0]};
+                        end else begin
+                            mem_wdata_o = {reg2_rdata_i[15:0], mem_rdata_i[15:0]};
                         end
-                    endcase
-                end
-                `INST_SW:begin
-                    rd_addr_o=5'b0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
-
-                    mem_wr_sel_o =4'b1111;
-                    mem_wr_addr_o=op1_i+imm_S;
-                    mem_wr_data_o=op2_i;
-                end
-                default:begin
-                    rd_addr_o=5'd0;
-                    rd_data_o=32'd0;
-                    rd_wen_o=1'd0;
-                end
-            endcase
-        end
-
-        default:begin
-            rd_addr_o=5'd0;
-            rd_data_o=32'd0;
-            rd_wen_o=1'd0;
-        end
-    endcase
-end
+                    end
+                    `INST_SW: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        reg_wdata = `ZeroWord;
+                        mem_we = `WriteEnable;
+                        mem_req = `RIB_REQ;
+                        mem_waddr_o = op1_add_op2_res;
+                        mem_raddr_o = op1_add_op2_res;
+                        mem_wdata_o = reg2_rdata_i;
+                    end
+                    default: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                    end
+                endcase
+            end
+            `INST_TYPE_B: begin
+                case (funct3)
+                    `INST_BEQ: begin
+                        hold_flag = `HoldDisable;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                        jump_flag = op1_eq_op2 & `JumpEnable;
+                        jump_addr = {32{op1_eq_op2}} & op1_jump_add_op2_jump_res;
+                    end
+                    `INST_BNE: begin
+                        hold_flag = `HoldDisable;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                        jump_flag = (~op1_eq_op2) & `JumpEnable;
+                        jump_addr = {32{(~op1_eq_op2)}} & op1_jump_add_op2_jump_res;
+                    end
+                    `INST_BLT: begin
+                        hold_flag = `HoldDisable;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                        jump_flag = (~op1_ge_op2_signed) & `JumpEnable;
+                        jump_addr = {32{(~op1_ge_op2_signed)}} & op1_jump_add_op2_jump_res;
+                    end
+                    `INST_BGE: begin
+                        hold_flag = `HoldDisable;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                        jump_flag = (op1_ge_op2_signed) & `JumpEnable;
+                        jump_addr = {32{(op1_ge_op2_signed)}} & op1_jump_add_op2_jump_res;
+                    end
+                    `INST_BLTU: begin
+                        hold_flag = `HoldDisable;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                        jump_flag = (~op1_ge_op2_unsigned) & `JumpEnable;
+                        jump_addr = {32{(~op1_ge_op2_unsigned)}} & op1_jump_add_op2_jump_res;
+                    end
+                    `INST_BGEU: begin
+                        hold_flag = `HoldDisable;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                        jump_flag = (op1_ge_op2_unsigned) & `JumpEnable;
+                        jump_addr = {32{(op1_ge_op2_unsigned)}} & op1_jump_add_op2_jump_res;
+                    end
+                    default: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                    end
+                endcase
+            end
+            `INST_JAL, `INST_JALR: begin
+                hold_flag = `HoldDisable;
+                mem_wdata_o = `ZeroWord;
+                mem_raddr_o = `ZeroWord;
+                mem_waddr_o = `ZeroWord;
+                mem_we = `WriteDisable;
+                jump_flag = `JumpEnable;
+                jump_addr = op1_jump_add_op2_jump_res;
+                reg_wdata = op1_add_op2_res;
+            end
+            `INST_LUI, `INST_AUIPC: begin
+                hold_flag = `HoldDisable;
+                mem_wdata_o = `ZeroWord;
+                mem_raddr_o = `ZeroWord;
+                mem_waddr_o = `ZeroWord;
+                mem_we = `WriteDisable;
+                jump_addr = `ZeroWord;
+                jump_flag = `JumpDisable;
+                reg_wdata = op1_add_op2_res;
+            end
+            `INST_NOP_OP: begin
+                jump_flag = `JumpDisable;
+                hold_flag = `HoldDisable;
+                jump_addr = `ZeroWord;
+                mem_wdata_o = `ZeroWord;
+                mem_raddr_o = `ZeroWord;
+                mem_waddr_o = `ZeroWord;
+                mem_we = `WriteDisable;
+                reg_wdata = `ZeroWord;
+            end
+            `INST_FENCE: begin
+                hold_flag = `HoldDisable;
+                mem_wdata_o = `ZeroWord;
+                mem_raddr_o = `ZeroWord;
+                mem_waddr_o = `ZeroWord;
+                mem_we = `WriteDisable;
+                reg_wdata = `ZeroWord;
+                jump_flag = `JumpEnable;
+                jump_addr = op1_jump_add_op2_jump_res;
+            end
+            `INST_CSR: begin
+                jump_flag = `JumpDisable;
+                hold_flag = `HoldDisable;
+                jump_addr = `ZeroWord;
+                mem_wdata_o = `ZeroWord;
+                mem_raddr_o = `ZeroWord;
+                mem_waddr_o = `ZeroWord;
+                mem_we = `WriteDisable;
+                case (funct3)
+                    `INST_CSRRW: begin
+                        csr_wdata_o = reg1_rdata_i;
+                        reg_wdata = csr_rdata_i;
+                    end
+                    `INST_CSRRS: begin
+                        csr_wdata_o = reg1_rdata_i | csr_rdata_i;
+                        reg_wdata = csr_rdata_i;
+                    end
+                    `INST_CSRRC: begin
+                        csr_wdata_o = csr_rdata_i & (~reg1_rdata_i);
+                        reg_wdata = csr_rdata_i;
+                    end
+                    `INST_CSRRWI: begin
+                        csr_wdata_o = {27'h0, uimm};
+                        reg_wdata = csr_rdata_i;
+                    end
+                    `INST_CSRRSI: begin
+                        csr_wdata_o = {27'h0, uimm} | csr_rdata_i;
+                        reg_wdata = csr_rdata_i;
+                    end
+                    `INST_CSRRCI: begin
+                        csr_wdata_o = (~{27'h0, uimm}) & csr_rdata_i;
+                        reg_wdata = csr_rdata_i;
+                    end
+                    default: begin
+                        jump_flag = `JumpDisable;
+                        hold_flag = `HoldDisable;
+                        jump_addr = `ZeroWord;
+                        mem_wdata_o = `ZeroWord;
+                        mem_raddr_o = `ZeroWord;
+                        mem_waddr_o = `ZeroWord;
+                        mem_we = `WriteDisable;
+                        reg_wdata = `ZeroWord;
+                    end
+                endcase
+            end
+            default: begin
+                jump_flag = `JumpDisable;
+                hold_flag = `HoldDisable;
+                jump_addr = `ZeroWord;
+                mem_wdata_o = `ZeroWord;
+                mem_raddr_o = `ZeroWord;
+                mem_waddr_o = `ZeroWord;
+                mem_we = `WriteDisable;
+                reg_wdata = `ZeroWord;
+            end
+        endcase
+    end
 
 endmodule

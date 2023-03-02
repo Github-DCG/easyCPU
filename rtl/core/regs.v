@@ -1,61 +1,99 @@
-module regs #(
-    parameter DATA_W=32,
-    parameter REG_ADDR_W=5,
-    parameter REG_D=32
-)(
-    input   wire    clk,
-    input   wire    rst,
-    //from id
-    input   wire[REG_ADDR_W-1:0]    reg1_raddr_i,
-    input   wire[REG_ADDR_W-1:0]    reg2_raddr_i,
-    //to id
-    output  reg[DATA_W-1:0]         reg1_rdata_o,
-    output  reg[DATA_W-1:0]         reg2_rdata_o,
-    //from ex
-    input                           reg_wen,
-    input   wire[REG_ADDR_W-1:0]    reg_waddr_i,
-    input   wire[DATA_W-1:0]        reg_wdata_i
-   
-);
+ /*                                                                      
+ Copyright 2019 Blue Liang, liangkangnan@163.com
+                                                                         
+ Licensed under the Apache License, Version 2.0 (the "License");         
+ you may not use this file except in compliance with the License.        
+ You may obtain a copy of the License at                                 
+                                                                         
+     http://www.apache.org/licenses/LICENSE-2.0                          
+                                                                         
+ Unless required by applicable law or agreed to in writing, software    
+ distributed under the License is distributed on an "AS IS" BASIS,       
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and     
+ limitations under the License.                                          
+ */
 
-reg[DATA_W-1:0] regs[0:REG_D-1];
+`include "defines.v"
 
-/**************read**********************/
-always @(*) begin
-    if(reg1_raddr_i==5'd0)
-        reg1_rdata_o=32'd0;
-    else if(reg_wen && reg1_raddr_i==reg_waddr_i) //prevent read and write collision
-        reg1_rdata_o=reg_wdata_i;
-    else
-        reg1_rdata_o=regs[reg1_raddr_i];
-end
+// 通用寄存器模块
+module regs(
 
-always @(*) begin
-    if(reg2_raddr_i==5'b0)
-        reg2_rdata_o=32'd0;
-    else if(reg_wen && reg2_raddr_i==reg_waddr_i) //prevent read and write collision
-        reg2_rdata_o=reg_wdata_i;
-    else
-        reg2_rdata_o=regs[reg2_raddr_i];
-end
+    input wire clk,
+    input wire rst,
 
-/***************write********************/
-integer i;
+    // from ex
+    input wire we_i,                      // 写寄存器标志
+    input wire[`RegAddrBus] waddr_i,      // 写寄存器地址
+    input wire[`RegBus] wdata_i,          // 写寄存器数据
 
-always @(posedge clk) begin
-    if(!rst) begin
-        // for(i=0;i<31;i=i+1) begin
-        //     regs[i]<=32'd0;
-        // end
-    end else if(reg_wen && reg_waddr_i!=5'd0) begin    //avoid writing reg-x0(5'd0) !
-        regs[reg_waddr_i]<=reg_wdata_i;
-    end else begin
-        for(i=0;i<31;i=i+1) begin
-            regs[i]<=regs[i];
+    // from jtag
+    input wire jtag_we_i,                 // 写寄存器标志
+    input wire[`RegAddrBus] jtag_addr_i,  // 读、写寄存器地址
+    input wire[`RegBus] jtag_data_i,      // 写寄存器数据
+
+    // from id
+    input wire[`RegAddrBus] raddr1_i,     // 读寄存器1地址
+
+    // to id
+    output reg[`RegBus] rdata1_o,         // 读寄存器1数据
+
+    // from id
+    input wire[`RegAddrBus] raddr2_i,     // 读寄存器2地址
+
+    // to id
+    output reg[`RegBus] rdata2_o,         // 读寄存器2数据
+
+    // to jtag
+    output reg[`RegBus] jtag_data_o       // 读寄存器数据
+
+    );
+
+    reg[`RegBus] regs[0:`RegNum - 1];
+
+    // 写寄存器
+    always @ (posedge clk) begin
+        if (rst == `RstDisable) begin
+            // 优先ex模块写操作
+            if ((we_i == `WriteEnable) && (waddr_i != `ZeroReg)) begin
+                regs[waddr_i] <= wdata_i;
+            end else if ((jtag_we_i == `WriteEnable) && (jtag_addr_i != `ZeroReg)) begin
+                regs[jtag_addr_i] <= jtag_data_i;
+            end
         end
     end
-end
 
+    // 读寄存器1
+    always @ (*) begin
+        if (raddr1_i == `ZeroReg) begin
+            rdata1_o = `ZeroWord;
+        // 如果读地址等于写地址，并且正在写操作，则直接返回写数据
+        end else if (raddr1_i == waddr_i && we_i == `WriteEnable) begin
+            rdata1_o = wdata_i;
+        end else begin
+            rdata1_o = regs[raddr1_i];
+        end
+    end
 
+    // 读寄存器2
+    always @ (*) begin
+        if (raddr2_i == `ZeroReg) begin
+            rdata2_o = `ZeroWord;
+        // 如果读地址等于写地址，并且正在写操作，则直接返回写数据
+        end else if (raddr2_i == waddr_i && we_i == `WriteEnable) begin
+            rdata2_o = wdata_i;
+        end else begin
+            rdata2_o = regs[raddr2_i];
+        end
+    end
+
+    // jtag读寄存器
+    always @ (*) begin
+        if (jtag_addr_i == `ZeroReg) begin
+            jtag_data_o = `ZeroWord;
+        end else begin
+            jtag_data_o = regs[jtag_addr_i];
+        end
+    end
 
 endmodule

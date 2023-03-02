@@ -1,8 +1,0 @@
-1.mul,div
-2.csr,clint interrupt
-3.other instruction
-4.pipeline stop
-5.jtag
-6.reg,mem,rom,dff
-7.rib bus
-8.
