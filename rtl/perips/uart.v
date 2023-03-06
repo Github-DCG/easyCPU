@@ -14,7 +14,7 @@
  limitations under the License.                                          
  */
 
-`include "../core/defines.v"
+`include "defines.v"
 
 // 串口收发模块(默认: 115200, 8，N，1)
 module uart(

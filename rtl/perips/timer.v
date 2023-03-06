@@ -14,7 +14,7 @@
  limitations under the License.                                          
  */
 
-`include "../core/defines.v"
+`include "defines.v"
 
 // 32位向上计数定时器模块
 module timer(

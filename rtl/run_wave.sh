@@ -1,0 +1,1 @@
+irun -vtimescale 1ns/1ps -access +rwc -64bit -licqueue  -overwrite +notimingcheck
