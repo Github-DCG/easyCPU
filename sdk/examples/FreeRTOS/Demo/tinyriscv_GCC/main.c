@@ -53,7 +53,7 @@
 #include <task.h>
 
 #include "include/gpio.h"
-
+#include "include/utils.h"
 
 /* Set mainCREATE_SIMPLE_BLINKY_DEMO_ONLY to one to run the simple blinky demo,
 or 0 to run the more comprehensive test and demo application. */
@@ -107,7 +107,7 @@ int main( void )
 
 static void prvSetupHardware( void )
 {
-    GPIO_REG(GPIO_CTRL) |= 0x1;  // set gpio0 output mode
+    gpio_set_mode(GPIO7, GPIO_MODE_OUTPUT);  // set gpio7 output mode
 }
 /*-----------------------------------------------------------*/
 
@@ -180,7 +180,7 @@ const uint32_t ulNullLoopDelay = 0x1ffffUL;
 		{
 			__asm volatile( "nop" );
 		}
-		GPIO_REG(GPIO_DATA) ^= 0x1;
+		gpio_set_output_toggle(GPIO7); // toggle led
 	}
 }
 /*-----------------------------------------------------------*/
@@ -189,11 +189,10 @@ void vToggleLED( void )
 {
 #ifdef SIMULATION
     // 运行成功
-    asm("li x27, 0x01");
-    asm("li x26, 0x01");
+    set_test_pass();
     while (1);
 #else
-    GPIO_REG(GPIO_DATA) ^= 0x1;
+    gpio_set_output_toggle(GPIO7); // toggle led
 #endif
 }
 

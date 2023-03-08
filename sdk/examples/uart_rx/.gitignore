@@ -1,7 +1,0 @@
-# Object files
-*.o
-*.ko
-*.obj
-*.bin
-*.dump
-uart_rx

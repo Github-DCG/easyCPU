@@ -1,8 +1,8 @@
 #ifndef _UTILS_H_
 #define _UTILS_H_
 
-#define CPU_FREQ_HZ   (50000000)  // 50MHz
-#define CPU_FREQ_MHZ  (50)        // 50MHz
+#define CPU_FREQ_HZ   (25000000)  // 25MHz
+#define CPU_FREQ_MHZ  (25)        // 25MHz
 
 
 #define read_csr(reg) ({ unsigned long __tmp; \
@@ -17,12 +17,17 @@
 
 
 #ifdef SIMULATION
-#define set_test_pass() asm("li x27, 0x01")
-#define set_test_fail() asm("li x27, 0x00")
+#define set_test_pass() asm("csrrwi x0, sstatus, 0x3")
+#define set_test_fail() asm("csrrwi x0, sstatus, 0x1")
 #endif
 
 
 uint64_t get_cycle_value();
 void busy_wait(uint32_t us);
+
+void global_irq_enable();
+void global_irq_disable();
+void mtime_irq_enable();
+void mtime_irq_disable();
 
 #endif

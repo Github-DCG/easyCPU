@@ -38,6 +38,7 @@
 #include "string.h"
 
 #include "include/timer.h"
+#include "include/rvic.h"
 
 /* Let the user override the pre-loading of the initial LR with the address of
 prvTaskExitError() in case it messes up unwinding of the stack in the
@@ -133,17 +134,24 @@ volatile uint32_t ulHartId;
 #endif
 
 #ifdef SIMULATION
-    TIMER0_REG(TIMER0_VALUE) = 500;
+    timer_set_clk_div(TIMER0, 50);
+    timer_set_value(TIMER0, 100);    // 100us period
 #else
-    TIMER0_REG(TIMER0_VALUE) = uxTimerIncrementsForOneTick;
+    timer_set_clk_div(TIMER0, configCPU_CLOCK_HZ/1000000);
+    timer_set_value(TIMER0, 1000000/configTICK_RATE_HZ);    // 10ms period
 #endif
-    TIMER0_REG(TIMER0_CTRL) = 0x07;     // enable interrupt and start timer
+    timer_set_int_enable(TIMER0, 1);
+    timer_set_mode_auto_reload(TIMER0);
+    rvic_set_irq_prio_level(RVIC_TIMER0_INT_ID, 1);
+    rvic_irq_enable(RVIC_TIMER0_INT_ID);
+    timer_start(TIMER0, 1);     // start timer
 }
 /*-----------------------------------------------------------*/
 
 void xPortClearTimerIntPending()
 {
-    TIMER0_REG(TIMER0_CTRL) |= (1 << 2) | (1 << 0);  // clear int pending
+    timer_clear_int_pending(TIMER0);
+    rvic_clear_irq_pending(RVIC_TIMER0_INT_ID);
 }
 
 BaseType_t xPortStartScheduler( void )
