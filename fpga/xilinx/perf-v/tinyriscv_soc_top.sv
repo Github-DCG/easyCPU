@@ -175,7 +175,7 @@ module tinyriscv_soc_top #(
     end
 
     // FPGA低电平点亮LED
-    assign halted_ind_pin = ~core_halted;
+    assign halted_ind_pin = core_halted;
 
     tinyriscv_core #(
         .DEBUG_HALT_ADDR(`DEBUG_ADDR_BASE + `HaltAddress),
@@ -623,7 +623,7 @@ module tinyriscv_soc_top #(
     // 输入为50MHZ，输出为25MHZ
     mmcm_main_clk u_mmcm_main_clk(
       .clk_out1(clk),
-      .resetn(rst_ext_ni),
+      .reset(rst_ext_ni),
       .clk_in1(clk_50m_i)
     );
 

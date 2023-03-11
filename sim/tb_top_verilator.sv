@@ -16,7 +16,7 @@
 
 // 二选一，都不选时表示测试用户自定义程序
 // tests/isa测试
-`define TEST_ISA                1
+//`define TEST_ISA                1
 // tests/riscv-compliance测试
 //`define TEST_RISCV_COMPLIANCE   1
 
