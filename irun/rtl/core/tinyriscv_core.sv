@@ -353,14 +353,5 @@ module tinyriscv_core #(
         .int_assert_o(excep_int_assert_o)
     );
 
-    if (TRACE_ENABLE) begin: instr_trace
-        tracer u_tracer(
-            .clk(clk),
-            .rst_n(rst_n),
-            .inst_i(ie_inst_o),
-            .pc_i(ie_dec_pc_o),
-            .inst_valid_i(ex_inst_valid_o)
-        );
-    end
 
 endmodule

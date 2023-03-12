@@ -31,7 +31,9 @@ module gen_pipe_dff #(
     reg[DW-1:0] qout_r;
 
     always @ (posedge clk or negedge rst_n) begin
-        if (!rst_n | hold_en) begin
+        if (!rst_n ) begin
+            qout_r <= def_val;
+        end else if (hold_en) begin
             qout_r <= def_val;
         end else begin
             qout_r <= din;

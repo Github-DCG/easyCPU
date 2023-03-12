@@ -18,7 +18,6 @@ ifu.sv
 pipe_ctrl.sv
 rst_gen.sv
 tinyriscv_core.sv
-tracer.sv
 
 debug_rom.sv
 jtag_def.sv
