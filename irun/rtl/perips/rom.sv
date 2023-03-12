@@ -14,7 +14,7 @@
  limitations under the License.                                          
  */
 
-`include "../core/defines.sv"
+`include "defines.sv"
 
 
 module rom #(

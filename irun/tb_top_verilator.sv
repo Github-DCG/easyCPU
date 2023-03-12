@@ -188,7 +188,7 @@ module tb_top_verilator;
     tinyriscv_soc_top #(
         .TRACE_ENABLE(1'b1)
     ) u_tinyriscv_soc_top (
-        .clk_50m_i     (clk_i),
+        .clk           (clk_i),
         .rst_ext_ni    (rst_ni),
         // .dump_wave_en_o(dump_wave_en_o),
         .halted_ind_pin(halted)

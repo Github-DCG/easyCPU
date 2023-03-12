@@ -14,8 +14,8 @@
  limitations under the License.                                          
  */
 
-`include "../rtl/core/defines.sv"
-`include "../rtl/debug/jtag_def.sv"
+`include "defines.sv"
+`include "jtag_def.sv"
 
 // tinyriscv soc顶层模块
 module tinyriscv_soc_top #(
@@ -25,7 +25,7 @@ module tinyriscv_soc_top #(
     parameter int          UART_NUM             = 3,
     parameter int          SPI_NUM              = 1
     )(
-    input  wire               clk_50m_i,               // 时钟引脚
+    input  wire               clk,               // 时钟引脚
     input  wire               rst_ext_ni,              // 复位引脚，低电平有效
 
     output wire               halted_ind_pin,          // jtag是否已经halt住CPU，高电平有效
@@ -619,13 +619,14 @@ module tinyriscv_soc_top #(
         .slave_rdata_i      (slave_rdata)
     );
 
-    // 使用xilinx vivado中的mmcm IP进行分频
-    // 输入为50MHZ，输出为25MHZ
-    mmcm_main_clk u_mmcm_main_clk(
-      .clk_out1(clk),
-      .resetn(rst_ext_ni),
-      .clk_in1(clk_50m_i)
-    );
+    // // 使用xilinx vivado中的mmcm IP进行分频
+    // // 输入为50MHZ，输出为25MHZ
+    // mmcm_main_clk u_mmcm_main_clk(
+    //   .clk_out1(clk),
+    //   .resetn(rst_ext_ni),
+    //   .clk_in1(clk)
+    // );
+    
 
     // 复位信号产生
     rst_gen #(
