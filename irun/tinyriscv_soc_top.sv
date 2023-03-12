@@ -43,7 +43,9 @@ module tinyriscv_soc_top #(
     );
 
     localparam int MASTERS      = 3;  // Number of master ports
+
     localparam int SLAVES       = 16; // Number of slave ports
+
 
     // masters
     localparam int JtagHost     = 0;
@@ -68,11 +70,13 @@ module tinyriscv_soc_top #(
     localparam int Timer2       = 14;
     localparam int FlashCtrl    = 15;
 
+
     wire           master_req       [MASTERS];
     wire           master_gnt       [MASTERS];
     wire           master_rvalid    [MASTERS];
     wire [31:0]    master_addr      [MASTERS];
     wire           master_we        [MASTERS];
+    assign master_we[2]=1'b0;
     wire [ 3:0]    master_be        [MASTERS];
     wire [31:0]    master_rdata     [MASTERS];
     wire [31:0]    master_wdata     [MASTERS];
@@ -592,6 +596,7 @@ module tinyriscv_soc_top #(
         .data_o         (slave_rdata[FlashCtrl])
     );
 
+
     // 内部总线
     obi_interconnect #(
         .MASTERS(MASTERS),
@@ -618,14 +623,6 @@ module tinyriscv_soc_top #(
         .slave_wdata_o      (slave_wdata),
         .slave_rdata_i      (slave_rdata)
     );
-
-    // // 使用xilinx vivado中的mmcm IP进行分频
-    // // 输入为50MHZ，输出为25MHZ
-    // mmcm_main_clk u_mmcm_main_clk(
-    //   .clk_out1(clk),
-    //   .resetn(rst_ext_ni),
-    //   .clk_in1(clk)
-    // );
     
 
     // 复位信号产生

@@ -72,7 +72,7 @@ module sim_jtag #(
             tickCounterReg <= tickCounterNxt;
             if (tickCounterReg == 0) begin
                __exit = jtag_tick(PORT,
-                                  __jtag_TCK,
+                                  f,
                                   __jtag_TMS,
                                   __jtag_TDI,
                                   __jtag_TRSTn,
