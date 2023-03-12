@@ -55,63 +55,63 @@ module tb_top_verilator;
         //     $display("No firmware specified");
         // end
 
-        //$readmemh ("inst.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
+        //$readmemh ("inst.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
     /***************************change isa case******************************/
- $readmemh ("./testcase/isa/rv32ui-p-add.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-addi.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-and.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-andi.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-auipc.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-beq.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-bge.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-bgeu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-blt.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-bltu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-bne.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-fence_i.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-jal.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-jalr.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-lb.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-lbu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-lh.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-lhu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-lui.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-lw.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-or.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-ori.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sb.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sh.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-simple.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sll.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-slli.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-slt.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-slti.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sltiu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sltu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sra.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-srai.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-srl.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-srli.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sub.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-sw.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-xor.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32ui-p-xori.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-div.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-divu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-mul.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-mulh.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-mulhsu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-mulhu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-rem.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/isa/rv32um-p-remu.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
+ $readmemh ("./testcase/isa/rv32ui-p-add.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-addi.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-and.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-andi.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-auipc.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-beq.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-bge.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-bgeu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-blt.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-bltu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-bne.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-fence_i.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-jal.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-jalr.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-lb.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-lbu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-lh.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-lhu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-lui.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-lw.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-or.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-ori.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sb.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sh.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-simple.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sll.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-slli.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-slt.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-slti.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sltiu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sltu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sra.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-srai.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-srl.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-srli.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sub.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-sw.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-xor.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32ui-p-xori.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-div.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-divu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-mul.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-mulh.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-mulhsu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-mulhu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-rem.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/isa/rv32um-p-remu.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
     /***************************change example case******************************/
-//$readmemh ("./testcase/example/coremark.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/example/freertos.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/example/gpio.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/example/simple.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/example/timer_int.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/example/uart_rx.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
-// $readmemh ("./testcase/example/uart_tx.data", tinyriscv_soc_top_0.u_rom.u_gen_ram.ram);
+//$readmemh ("./testcase/example/coremark.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/example/freertos.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/example/gpio.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/example/simple.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/example/timer_int.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/example/uart_rx.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
+// $readmemh ("./testcase/example/uart_tx.data", u_tinyriscv_soc_top.u_rom.u_gen_ram.ram);
 
     end
 
@@ -178,11 +178,11 @@ module tb_top_verilator;
         end
     end
 
-    // wire           sim_jtag_tck;
-    // wire           sim_jtag_tms;
-    // wire           sim_jtag_tdi;
+    wire           sim_jtag_tck=1'b0;
+    wire           sim_jtag_tms=1'b0;
+    wire           sim_jtag_tdi=1'b0;
     // wire           sim_jtag_trstn;
-    // wire           sim_jtag_tdo;
+    wire           sim_jtag_tdo;
     // wire [31:0]    sim_jtag_exit;
 
     tinyriscv_soc_top #(
@@ -191,11 +191,11 @@ module tb_top_verilator;
         .clk           (clk_i),
         .rst_ext_ni    (rst_ni),
         // .dump_wave_en_o(dump_wave_en_o),
-        .halted_ind_pin(halted)
-        // .jtag_TCK_pin  (sim_jtag_tck),
-        // .jtag_TMS_pin  (sim_jtag_tms),
-        // .jtag_TDI_pin  (sim_jtag_tdi),
-        // .jtag_TDO_pin  (sim_jtag_tdo)
+        .halted_ind_pin(halted),
+        .jtag_TCK_pin  (sim_jtag_tck),
+        .jtag_TMS_pin  (sim_jtag_tms),
+        .jtag_TDI_pin  (sim_jtag_tdi),
+        .jtag_TDO_pin  (sim_jtag_tdo)
     );
 
     // sim_jtag #(

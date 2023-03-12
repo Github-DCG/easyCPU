@@ -30,51 +30,51 @@ jtag_sba.sv
 jtag_tap.sv
 jtag_top.sv
 
+flash_ctrl_reg_pkg.sv
 flash_n25q_pkg.sv
-flash_n25q_top.sv
 flash_n25q_tran_pkg.sv
+flash_n25q_top.sv
 flash_n25q_tran_seq.sv
 flash_ctrl_core.sv
-flash_ctrl_reg_pkg.sv
 flash_ctrl_reg_top.sv
 flash_ctrl_top.sv
 
-gpio_core.sv
 gpio_reg_pkg.sv
+gpio_core.sv
 gpio_reg_top.sv
 gpio_top.sv
 
+i2c_reg_pkg.sv
 i2c_core.sv
 i2c_master.sv
-i2c_reg_pkg.sv
 i2c_reg_top.sv
 i2c_top.sv
 i2c_slave.sv
 
-pinmux_core.sv
 pinmux_reg_pkg.sv
+pinmux_core.sv
 pinmux_reg_top.sv
 pinmux_top.sv
 
-rvic_core.sv
 rvic_reg_pkg.sv
+rvic_core.sv
 rvic_reg_top.sv
 rvic_top.sv
 
+spi_reg_pkg.sv
 spi_core.sv
 spi_master.sv
-spi_reg_pkg.sv
 spi_reg_top.sv
 spi_top.sv
 spi_transmit_byte.sv
 
-timer_core.sv
 timer_reg_pkg.sv
+timer_core.sv
 timer_reg_top.sv
 timer_top.sv
 
-uart_core.sv
 uart_reg_pkg.sv
+uart_core.sv
 uart_reg_top.sv
 uart_rx.sv
 uart_top.sv

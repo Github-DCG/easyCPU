@@ -89,7 +89,7 @@ module tinyriscv_soc_top #(
     wire [31:0]    slave_addr_mask  [SLAVES];
     wire [31:0]    slave_addr_base  [SLAVES];
 
-    wire clk;
+    //wire clk;
     wire ndmreset;
     wire ndmreset_n;
     wire debug_req;
