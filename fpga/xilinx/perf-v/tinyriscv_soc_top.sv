@@ -14,8 +14,8 @@
  limitations under the License.                                          
  */
 
-`include "../../../rtl/core/defines.sv"
-`include "../../../rtl/debug/jtag_def.sv"
+`include "../rtl/core/defines.sv"
+`include "../rtl/debug/jtag_def.sv"
 
 // tinyriscv soc顶层模块
 module tinyriscv_soc_top #(
@@ -174,7 +174,7 @@ module tinyriscv_soc_top #(
         irq_src[16] = timer2_irq;
     end
 
-    // FPGA低电平点亮LED
+    // FPGA高电平点亮LED
     assign halted_ind_pin = core_halted;
 
     tinyriscv_core #(
@@ -623,7 +623,7 @@ module tinyriscv_soc_top #(
     // 输入为50MHZ，输出为25MHZ
     mmcm_main_clk u_mmcm_main_clk(
       .clk_out1(clk),
-      .reset(rst_ext_ni),
+      .resetn(rst_ext_ni),
       .clk_in1(clk_50m_i)
     );
 
