@@ -78,7 +78,7 @@ module jtag_dtm #(
     wire dtm_busy;
     wire[DMI_OP_BITS-1:0] op;
     wire[1:0] dmistat;
-    wire[5:0] abits = DMI_ADDR_BITS[6:0];
+    wire[DMI_ADDR_BITS-1:0] abits = DMI_ADDR_BITS[6:0];
 
     assign idcode_o = {IDCODE_VERSION, IDCODE_PART_NUMBER, IDCODE_MANUFLD, 1'h1};
     assign dtmcs_o = {14'b0,

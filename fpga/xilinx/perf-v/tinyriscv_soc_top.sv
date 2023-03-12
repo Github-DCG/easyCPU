@@ -14,8 +14,8 @@
  limitations under the License.                                          
  */
 
-`include "../rtl/core/defines.sv"
-`include "../rtl/debug/jtag_def.sv"
+`include "../../../rtl/core/defines.sv"
+`include "../../../rtl/debug/jtag_def.sv"
 
 // tinyriscv soc顶层模块
 module tinyriscv_soc_top #(
@@ -623,7 +623,7 @@ module tinyriscv_soc_top #(
     // 输入为50MHZ，输出为25MHZ
     mmcm_main_clk u_mmcm_main_clk(
       .clk_out1(clk),
-      .resetn(rst_ext_ni),
+      .reset(rst_ext_ni),
       .clk_in1(clk_50m_i)
     );
 
