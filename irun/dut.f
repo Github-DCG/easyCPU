@@ -80,6 +80,8 @@ uart_rx.sv
 uart_top.sv
 uart_tx.sv
 
+SRAM1KX32_CM8.v
+
 ram.sv
 rom.sv
 
@@ -92,7 +94,6 @@ clk_div.sv
 edge_detect.sv
 gen_buf.sv
 gen_dff.sv
-gen_ram.sv
 prim_filter.sv
 prim_subreg_arb.sv
 prim_subreg_ext.sv
