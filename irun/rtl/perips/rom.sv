@@ -71,35 +71,35 @@ wire [31:0]     data_out   [7:0];
 
 
 always @ (*) begin
-    if(addr_i[31:12]=='d0)begin
+    if(addr_i[14:12]=='d0)begin
         csn=8'b11111110;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d1)begin
+    end else if(addr_i[14:12]=='d1)begin
         csn=8'b11111101;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d2)begin
+    end else if(addr_i[14:12]=='d2)begin
         csn=8'b11111011;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d3)begin
+    end else if(addr_i[14:12]=='d3)begin
         csn=8'b11110111;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d4)begin
+    end else if(addr_i[14:12]=='d4)begin
         csn=8'b11101111;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d5)begin
+    end else if(addr_i[14:12]=='d5)begin
         csn=8'b11011111;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d6)begin
+    end else if(addr_i[14:12]=='d6)begin
         csn=8'b10111111;
         oeb={8{we_i}};
         we={8{we_i}};
-    end else if(addr_i[31:12]=='d7)begin
+    end else if(addr_i[14:12]=='d7)begin
         csn=8'b01111111;
         oeb={8{we_i}};
         we={8{we_i}};
@@ -111,44 +111,44 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if(addr_i[31:12]=='d0)begin
+    if(addr_i[14:12]=='d0)begin
         addr[0]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d1)begin
+    end else if(addr_i[14:12]=='d1)begin
         addr[1]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d2)begin
+    end else if(addr_i[14:12]=='d2)begin
         addr[2]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d3)begin
+    end else if(addr_i[14:12]=='d3)begin
         addr[3]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d4)begin
+    end else if(addr_i[14:12]=='d4)begin
         addr[4]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d5)begin
+    end else if(addr_i[14:12]=='d5)begin
         addr[5]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d6)begin
+    end else if(addr_i[14:12]=='d6)begin
         addr[6]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d7)begin
+    end else if(addr_i[14:12]=='d7)begin
         addr[7]=addr_i[11:2];
     end        
 end
 
 wire[31:0] addr_i_r;
-gen_en_dff #(32) addr_i_delay_ff(clk_i, rst_n, 1'b1, addr_i, addr_i_r);
+gen_en_dff #(32) addr_delay(clk_i, rst_ni, 1'b1, addr_i, addr_i_r);
 
 always @ (*) begin
-    if(addr_i_r[31:12]=='d0)begin
+    if(addr_i_r[14:12]=='d0)begin
         data_o=data_out[0];
-    end else if(addr_i_r[31:12]=='d1)begin
+    end else if(addr_i_r[14:12]=='d1)begin
         data_o=data_out[1];
-    end else if(addr_i_r[31:12]=='d2)begin
+    end else if(addr_i_r[14:12]=='d2)begin
         data_o=data_out[2];
-    end else if(addr_i_r[31:12]=='d3)begin
+    end else if(addr_i_r[14:12]=='d3)begin
         data_o=data_out[3];
-    end else if(addr_i_r[31:12]=='d4)begin
+    end else if(addr_i_r[14:12]=='d4)begin
         data_o=data_out[4];
-    end else if(addr_i_r[31:12]=='d5)begin
+    end else if(addr_i_r[14:12]=='d5)begin
         data_o=data_out[5];
-    end else if(addr_i_r[31:12]=='d6)begin
+    end else if(addr_i_r[14:12]=='d6)begin
         data_o=data_out[6];
-    end else if(addr_i_r[31:12]=='d7)begin
+    end else if(addr_i_r[14:12]=='d7)begin
         data_o=data_out[7];
     end else begin
         data_o=`INST_NOP;

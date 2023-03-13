@@ -70,19 +70,19 @@ reg [9:0]       addr       [3:0];
 wire [31:0]     data_out   [3:0];
 
 always @ (*) begin
-    if(addr_i[31:12]=='d0)begin
+    if(addr_i[14:12]=='d0)begin
         csn=4'b1110;
         oeb={4{we_i}};
         we={4{we_i}};
-    end else if(addr_i[31:12]=='d1)begin
+    end else if(addr_i[14:12]=='d1)begin
         csn=4'b1101;
         oeb={4{we_i}};
         we={4{we_i}};
-    end else if(addr_i[31:12]=='d2)begin
+    end else if(addr_i[14:12]=='d2)begin
         csn=4'b1011;
         oeb={4{we_i}};
         we={4{we_i}};
-    end else if(addr_i[31:12]=='d3)begin
+    end else if(addr_i[14:12]=='d3)begin
         csn=4'b0111;
         oeb={4{we_i}};
         we={4{we_i}};
@@ -94,28 +94,28 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if(addr_i[31:12]=='d0)begin
+    if(addr_i[14:12]=='d0)begin
         addr[0]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d1)begin
+    end else if(addr_i[14:12]=='d1)begin
         addr[1]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d2)begin
+    end else if(addr_i[14:12]=='d2)begin
         addr[2]=addr_i[11:2];
-    end else if(addr_i[31:12]=='d3)begin
+    end else if(addr_i[14:12]=='d3)begin
         addr[3]=addr_i[11:2];
     end        
 end
 
 wire[31:0] addr_i_r;
-gen_en_dff #(32) addr_i_delay_ff(clk_i, rst_n, 1'b1, addr_i, addr_i_r);
+gen_en_dff #(32) addr_delay(clk_i, rst_ni, 1'b1, addr_i, addr_i_r);
 
 always @ (*) begin
-    if(addr_i_r[31:12]=='d0)begin
+    if(addr_i_r[14:12]=='d0)begin
         data_o=data_out[0];
-    end else if(addr_i_r[31:12]=='d1)begin
+    end else if(addr_i_r[14:12]=='d1)begin
         data_o=data_out[1];
-    end else if(addr_i_r[31:12]=='d2)begin
+    end else if(addr_i_r[14:12]=='d2)begin
         data_o=data_out[2];
-    end else if(addr_i_r[31:12]=='d3)begin
+    end else if(addr_i_r[14:12]=='d3)begin
         data_o=data_out[3];
     end else begin
         data_o=`INST_NOP;
