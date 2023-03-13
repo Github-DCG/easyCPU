@@ -86,6 +86,8 @@ module idu(
     wire opcode_0110011 = (opcode == 7'b0110011);
     wire opcode_0001111 = (opcode == 7'b0001111);
     wire opcode_1110011 = (opcode == 7'b1110011);
+    //FSQRT
+    wire opcode_1010011 = (opcode == 7'b1010011);
 
     // 指令funct3域的取值
     wire funct3_000 = (funct3 == 3'b000);
@@ -96,11 +98,15 @@ module idu(
     wire funct3_101 = (funct3 == 3'b101);
     wire funct3_110 = (funct3 == 3'b110);
     wire funct3_111 = (funct3 == 3'b111);
+    //FSQRT
+    // wire funct3_101 = (funct3 == 3'b101);
 
     // 指令funct7域的取值
     wire funct7_0000000 = (funct7 == 7'b0000000);
     wire funct7_0100000 = (funct7 == 7'b0100000);
     wire funct7_0000001 = (funct7 == 7'b0000001);
+    //FSQRT
+    wire funct7_0101100 = (funct7 == 7'b0101100);
 
     // I类型指令imm域的取值
     wire type_i_imm_000000000000 = (type_i_imm_11_0 == 12'b000000000000);
@@ -165,6 +171,8 @@ module idu(
     wire inst_nop = (inst == `INST_NOP);
     wire inst_mret = (inst == `INST_MRET);
     wire inst_dret = (inst == `INST_DRET);
+    //FSQRT
+    wire inst_fsqrt = opcode_1010011 & funct3_101 & funct7_0101100;
 
     // 将指令分类
     wire inst_type_load = opcode_0000011;
@@ -172,6 +180,8 @@ module idu(
     wire inst_type_branch = opcode_1100011;
     wire inst_type_muldiv = inst_mul | inst_mulh | inst_mulhsu | inst_mulhu | inst_div | inst_divu | inst_rem | inst_remu;
     wire inst_type_div = inst_div | inst_divu | inst_rem | inst_remu;
+    //FSQRT
+    wire inst_type_fsqrt = funct7_0101100;
 
     wire[`DECINFO_ALU_BUS_WIDTH-1:0] dec_alu_info_bus;
     assign dec_alu_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_ALU;
@@ -189,6 +199,8 @@ module idu(
     assign dec_alu_info_bus[`DECINFO_ALU_AND] = inst_and | inst_andi;
     assign dec_alu_info_bus[`DECINFO_ALU_OP2IMM] = opcode_0010011 | inst_lui | inst_auipc;
     assign dec_alu_info_bus[`DECINFO_ALU_OP1PC] = inst_auipc;
+    // //FSQRT
+    assign dec_alu_info_bus[`DECINFO_ALU_SQRT] = inst_fsqrt;
 
     wire[`DECINFO_BJP_BUS_WIDTH-1:0] dec_bjp_info_bus;
     assign dec_bjp_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_BJP;

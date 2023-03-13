@@ -96,6 +96,8 @@ module exu #(
     wire alu_op_sra_o;
     wire alu_op_or_o;
     wire alu_op_and_o;
+    //FSQRT
+    wire alu_op_sqrt_o;
     // dispatch to BJP
     wire[31:0] bjp_op1_o;
     wire[31:0] bjp_op2_o;
@@ -175,6 +177,8 @@ module exu #(
         .alu_op_sra_o(alu_op_sra_o),
         .alu_op_or_o(alu_op_or_o),
         .alu_op_and_o(alu_op_and_o),
+        //FSQRT
+        .alu_op_sqrt_o(alu_op_sqrt_o),
         // dispatch to BJP
         .bjp_op1_o(bjp_op1_o),
         .bjp_op2_o(bjp_op2_o),
@@ -258,6 +262,8 @@ module exu #(
         .alu_op_sra_i(alu_op_sra_o),
         .alu_op_or_i(alu_op_or_o),
         .alu_op_and_i(alu_op_and_o),
+        //FSQRT
+        .alu_op_sqrt_i(alu_op_sqrt_o),        
         // BJP
         .req_bjp_i(req_bjp_o),
         .bjp_op1_i(bjp_op1_o),

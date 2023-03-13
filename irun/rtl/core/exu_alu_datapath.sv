@@ -17,7 +17,7 @@
 `include "defines.sv"
 
 
-`define DATAPATH_MUX_WIDTH  (32+32+16)
+`define DATAPATH_MUX_WIDTH  (32+32+16+1)
 
 
 module exu_alu_datapath(
@@ -39,6 +39,8 @@ module exu_alu_datapath(
     input wire alu_op_sra_i,
     input wire alu_op_or_i,
     input wire alu_op_and_i,
+    //FSQRT
+    input wire alu_op_sqrt_i,
 
     // BJP
     input wire req_bjp_i,
@@ -91,6 +93,8 @@ module exu_alu_datapath(
     wire op_bltu;
     wire op_bge;
     wire op_bgeu;
+    //FSQRT
+    wire op_sqrt;
 
     // 异或
     wire[31:0] xor_res = mux_op1 ^ mux_op2;
@@ -102,6 +106,12 @@ module exu_alu_datapath(
     wire[31:0] add_op1 = req_bjp_i? bjp_jump_op1_i: mux_op1;
     wire[31:0] add_op2 = req_bjp_i? bjp_jump_op2_i: mux_op2;
     wire[31:0] add_sub_res = add_op1 + (op_sub? (-add_op2): add_op2);
+    //FSQRT开方
+    wire[31:0] sqrt_res;
+    exu_sqrt u_exu_sqrt(
+        .sqrt_op_i(mux_op1),
+        .sqrt_wdata_o(sqrt_res)
+    );
     // 左移
     wire[31:0] sll_res = mux_op1 << mux_op2[4:0];
     // 逻辑右移
@@ -143,6 +153,7 @@ module exu_alu_datapath(
             op_sra:  alu_datapath_res = sra_res;
             op_slt:  alu_datapath_res = slt_res;
             op_sltu: alu_datapath_res = sltu_res;
+            op_sqrt: alu_datapath_res = sqrt_res;
         endcase
     end
 
@@ -169,7 +180,8 @@ module exu_alu_datapath(
             op_blt,
             op_bltu,
             op_bge,
-            op_bgeu
+            op_bgeu,
+            op_sqrt
             } = ({`DATAPATH_MUX_WIDTH{req_alu_i}} & {
                   alu_op1_i,
                   alu_op2_i,
@@ -188,7 +200,8 @@ module exu_alu_datapath(
                   1'b0,
                   1'b0,
                   1'b0,
-                  1'b0
+                  1'b0,
+                  alu_op_sqrt_i
                  }) |
                 ({`DATAPATH_MUX_WIDTH{req_bjp_i}} & {
                   bjp_op1_i,
@@ -208,12 +221,14 @@ module exu_alu_datapath(
                   bjp_op_blt_i,
                   bjp_op_bltu_i,
                   bjp_op_bge_i,
-                  bjp_op_bgeu_i
+                  bjp_op_bgeu_i,
+                  1'b0
                  }) |
                 ({`DATAPATH_MUX_WIDTH{req_mem_i}} & {
                   mem_op1_i,
                   mem_op2_i,
                   1'b1,
+                  1'b0,
                   1'b0,
                   1'b0,
                   1'b0,
@@ -243,6 +258,7 @@ module exu_alu_datapath(
                   1'b0,
                   csr_csrrw_i | csr_csrrs_i,
                   csr_csrrc_i,
+                  1'b0,
                   1'b0,
                   1'b0,
                   1'b0,

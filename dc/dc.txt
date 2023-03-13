@@ -9,6 +9,7 @@ read_file -rtl ./rtl/core/exu_commit.sv
 read_file -rtl ./rtl/core/exu_dispatch.sv
 read_file -rtl ./rtl/core/exu_mem.sv
 read_file -rtl ./rtl/core/exu_muldiv.sv
+read_file -rtl ./rtl/core/exu_sqrt.sv
 read_file -rtl ./rtl/core/exu.sv
 read_file -rtl ./rtl/core/gpr_reg.sv
 read_file -rtl ./rtl/core/idu_exu.sv
@@ -114,6 +115,7 @@ analyze -format sverilog ./rtl/core/exu_commit.sv
 analyze -format sverilog ./rtl/core/exu_dispatch.sv
 analyze -format sverilog ./rtl/core/exu_mem.sv
 analyze -format sverilog ./rtl/core/exu_muldiv.sv
+analyze -format sverilog ./rtl/core/exu_sqrt.sv
 analyze -format sverilog ./rtl/core/exu.sv
 analyze -format sverilog ./rtl/core/gpr_reg.sv
 analyze -format sverilog ./rtl/core/idu_exu.sv

@@ -44,6 +44,8 @@ module exu_dispatch(
     output wire alu_op_sra_o,
     output wire alu_op_or_o,
     output wire alu_op_and_o,
+    //FSQRT
+    output wire alu_op_sqrt_o,    
 
     // dispatch to BJP
     output wire req_bjp_o,
@@ -132,6 +134,8 @@ module exu_dispatch(
     assign alu_op_or_o = alu_info[`DECINFO_ALU_OR];
     assign alu_op_and_o = alu_info[`DECINFO_ALU_AND];
     assign req_alu_o = op_alu;
+    //FSQRT
+    assign alu_op_sqrt_o = alu_info[`DECINFO_ALU_SQRT];
 
     // BJP info
     wire op_bjp = (disp_info_grp == `DECINFO_GRP_BJP);

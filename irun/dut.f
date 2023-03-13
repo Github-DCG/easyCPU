@@ -9,6 +9,7 @@ exu_commit.sv
 exu_dispatch.sv
 exu_mem.sv
 exu_muldiv.sv
+exu_sqrt.sv
 exu.sv
 gpr_reg.sv
 idu_exu.sv
