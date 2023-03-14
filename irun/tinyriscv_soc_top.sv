@@ -30,11 +30,19 @@ module tinyriscv_soc_top #(
 
     output wire               halted_ind_pin,          // jtag是否已经halt住CPU，高电平有效
 
-    inout  wire[GPIO_NUM-1:0] io_pins,                 // IO引脚，1bit代表一个IO
+    // inout  wire[GPIO_NUM-1:0] io_pins,                 // IO引脚，1bit代表一个IO
+    //三态门PAD的PAD连外界,其它无关信号接地
+    input  wire[GPIO_NUM-1:0] io_pins,                //三态门输出（连外界和模块） ，连C
+    output wire[GPIO_NUM-1:0] io_oe_inv,                  //三态门输入（连模块）控制信号，连OEN
+    output wire[GPIO_NUM-1:0] io_data_out,            //三态门（连模块）输入数据信号，连I       
 
     output wire               flash_spi_clk_pin,       // flash spi clk引脚
     output wire               flash_spi_ss_pin,        // flash spi ss引脚
-    inout  wire [3:0]         flash_spi_dq_pin,        // flash spi dq引脚
+    // inout  wire [3:0]         flash_spi_dq_pin,        // flash spi dq引脚
+    //三态门PAD的PAD连外界,其它无关信号接地
+    input  wire[3:0]          flash_spi_dq_pin,        //三态门输出（连外界和模块） ，连C
+    output wire[3:0]          flash_spi_dq_oe_inv,         //三态门输入（连模块）控制信号，连OEN
+    output wire[3:0]          flash_spi_dq_out,        //三态门（连模块）输入数据信号，连I    
 
     input  wire               jtag_TCK_pin,            // JTAG TCK引脚
     input  wire               jtag_TMS_pin,            // JTAG TMS引脚
@@ -127,7 +135,9 @@ module tinyriscv_soc_top #(
 
     wire[GPIO_NUM-1:0] io_data_in;
     wire[GPIO_NUM-1:0] io_oe;
-    wire[GPIO_NUM-1:0] io_data_out;
+    // wire[GPIO_NUM-1:0] io_data_out;
+
+    assign io_oe_inv=~io_oe;
 
     wire[I2C_NUM-1:0] i2c_scl_in;
     wire[I2C_NUM-1:0] i2c_scl_oe;
@@ -154,7 +164,9 @@ module tinyriscv_soc_top #(
 
     wire[3:0]         flash_spi_dq_in;
     wire[3:0]         flash_spi_dq_oe;
-    wire[3:0]         flash_spi_dq_out;
+    // wire[3:0]         flash_spi_dq_out;
+
+    assign flash_spi_dq_oe_inv=~flash_spi_dq_oe;
 
     // 中断源
     always @ (*) begin
@@ -507,7 +519,7 @@ module tinyriscv_soc_top #(
     );
 
     for (genvar i = 0; i < GPIO_NUM; i = i + 1) begin : g_io_data
-        assign io_pins[i] = io_oe[i] ? io_data_out[i] : 1'bz;
+        // assign io_pins[i] = io_oe[i] ? io_data_out[i] : 1'bz;
         assign io_data_in[i] = io_pins[i];
     end
 
@@ -560,7 +572,7 @@ module tinyriscv_soc_top #(
     );
 
     for (genvar j = 0; j < 4; j = j + 1) begin : g_spi_pin_data
-        assign flash_spi_dq_pin[j] = flash_spi_dq_oe[j] ? flash_spi_dq_out[j] : 1'bz;
+        // assign flash_spi_dq_pin[j] = flash_spi_dq_oe[j] ? flash_spi_dq_out[j] : 1'bz;
         assign flash_spi_dq_in[j] = flash_spi_dq_pin[j];
     end
 
