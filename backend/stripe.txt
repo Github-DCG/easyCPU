@@ -5,6 +5,7 @@ halo20,20
 边界离sram60
 stripe离sram180
 
+300
 left
 240-1975
 473-1789
