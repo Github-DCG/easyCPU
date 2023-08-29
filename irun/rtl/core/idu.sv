@@ -28,21 +28,23 @@ module idu(
     input wire[31:0] inst_addr_i,                       // 指令地址
     input wire inst_valid_i,                            // 指令有效
 
-    // from gpr_reg
-    input wire[31:0] rs1_rdata_i,                       // 通用寄存器1输入数据
-    input wire[31:0] rs2_rdata_i,                       // 通用寄存器2输入数据
+    //to ctrl
+    output wire stall_o,                                // 流水线暂停  一直assign赋0，感觉可以删掉
 
-    output wire stall_o,                                // 流水线暂停
-    output wire illegal_inst_o,                         // 非法指令
+    //to exception
+    output wire illegal_inst_o,                         // 非法指令   一直赋0应该也可以删掉？？？
 
     // to gpr_reg
     output wire[4:0] rs1_raddr_o,                       // 寄存器1地址
     output wire[4:0] rs2_raddr_o,                       // 寄存器2地址
+    // from gpr_reg
+    input wire[31:0] rs1_rdata_i,                       // 通用寄存器1输入数据
+    input wire[31:0] rs2_rdata_i,                       // 通用寄存器2输入数据
 
     // to idu_exu
     output wire inst_valid_o,                           // 指令有效
     output wire[31:0] inst_o,                           // 指令内容
-    output wire[`DECINFO_WIDTH-1:0] dec_info_bus_o,     // 译码信息
+    output wire[`DECINFO_WIDTH-1:0] dec_info_bus_o,     // 译码信息bus 理解！！！
     output wire[31:0] dec_imm_o,                        // 立即数
     output wire[31:0] dec_pc_o,                         // 指令地址
     output wire[31:0] rs1_rdata_o,                      // 寄存器1数据
@@ -63,9 +65,11 @@ module idu(
     wire[6:0] opcode = inst[6:0];
     wire[2:0] funct3 = inst[14:12];
     wire[6:0] funct7 = inst[31:25];
-    wire[4:0] rd = inst[11:7];
+
+    wire[4:0] rd = inst[11:7];  //rs1,rs2,rd寄存器地址都是唯一的
     wire[4:0] rs1 = inst[19:15];
     wire[4:0] rs2 = inst[24:20];
+
     wire[11:0] type_i_imm_11_0 = inst[31:20];
     wire[6:0] type_s_imm_11_5 = inst[31:25];
     wire[4:0] type_s_imm_4_0 = inst[11:7];
@@ -86,7 +90,7 @@ module idu(
     wire opcode_0110011 = (opcode == 7'b0110011);
     wire opcode_0001111 = (opcode == 7'b0001111);
     wire opcode_1110011 = (opcode == 7'b1110011);
-    //FSQRT
+    //FSQRT 快速近似平方根计算（定点小数）
     wire opcode_1010011 = (opcode == 7'b1010011);
 
     // 指令funct3域的取值
@@ -109,8 +113,8 @@ module idu(
     wire funct7_0101100 = (funct7 == 7'b0101100);
 
     // I类型指令imm域的取值
-    wire type_i_imm_000000000000 = (type_i_imm_11_0 == 12'b000000000000);
-    wire type_i_imm_000000000001 = (type_i_imm_11_0 == 12'b000000000001);
+    // wire type_i_imm_000000000000 = (type_i_imm_11_0 == 12'b000000000000);
+    // wire type_i_imm_000000000001 = (type_i_imm_11_0 == 12'b000000000001);
 
     // 译码出具体指令
     wire inst_lui = opcode_0110111;
@@ -150,6 +154,7 @@ module idu(
     wire inst_sra = opcode_0110011 & funct3_101 & funct7_0100000;
     wire inst_or = opcode_0110011 & funct3_110 & funct7_0000000;
     wire inst_and = opcode_0110011 & funct3_111 & funct7_0000000;
+    /********************************************************************/
     wire inst_fence = opcode_0001111 & funct3_000;
     wire inst_ecall = (inst == `INST_ECALL);
     wire inst_ebreak = (inst == `INST_EBREAK);
@@ -169,22 +174,23 @@ module idu(
     wire inst_rem = opcode_0110011 & funct3_110 & funct7_0000001;
     wire inst_remu = opcode_0110011 & funct3_111 & funct7_0000001;
     wire inst_nop = (inst == `INST_NOP);
-    wire inst_mret = (inst == `INST_MRET);
+    //????
+    wire inst_mret = (inst == `INST_MRET);   
     wire inst_dret = (inst == `INST_DRET);
     //FSQRT
     wire inst_fsqrt = opcode_1010011 & funct3_101 & funct7_0101100;
 
     // 将指令分类
-    wire inst_type_load = opcode_0000011;
-    wire inst_type_store = opcode_0100011;
-    wire inst_type_branch = opcode_1100011;
-    wire inst_type_muldiv = inst_mul | inst_mulh | inst_mulhsu | inst_mulhu | inst_div | inst_divu | inst_rem | inst_remu;
-    wire inst_type_div = inst_div | inst_divu | inst_rem | inst_remu;
+    wire inst_type_load = opcode_0000011;  //  L
+    wire inst_type_store = opcode_0100011; //  S
+    wire inst_type_branch = opcode_1100011;//  B
+    wire inst_type_muldiv = inst_mul | inst_mulh | inst_mulhsu | inst_mulhu | inst_div | inst_divu | inst_rem | inst_remu;  //M
+    // wire inst_type_div = inst_div | inst_divu | inst_rem | inst_remu;   
     //FSQRT
     wire inst_type_fsqrt = funct7_0101100;
 
     wire[`DECINFO_ALU_BUS_WIDTH-1:0] dec_alu_info_bus;
-    assign dec_alu_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_ALU;
+    assign dec_alu_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_ALU;    //[2:0]=0-7
     assign dec_alu_info_bus[`DECINFO_ALU_LUI] = inst_lui;
     assign dec_alu_info_bus[`DECINFO_ALU_AUIPC] = inst_auipc;
     assign dec_alu_info_bus[`DECINFO_ALU_ADD] = inst_add | inst_addi;
@@ -199,12 +205,12 @@ module idu(
     assign dec_alu_info_bus[`DECINFO_ALU_AND] = inst_and | inst_andi;
     assign dec_alu_info_bus[`DECINFO_ALU_OP2IMM] = opcode_0010011 | inst_lui | inst_auipc;
     assign dec_alu_info_bus[`DECINFO_ALU_OP1PC] = inst_auipc;
-    // //FSQRT
+    //FSQRT
     assign dec_alu_info_bus[`DECINFO_ALU_SQRT] = inst_fsqrt;
 
     wire[`DECINFO_BJP_BUS_WIDTH-1:0] dec_bjp_info_bus;
     assign dec_bjp_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_BJP;
-    assign dec_bjp_info_bus[`DECINFO_BJP_JUMP] = inst_jal | inst_jalr;
+    assign dec_bjp_info_bus[`DECINFO_BJP_JUMP] = inst_jal | inst_jalr;    //两个j放一起了
     assign dec_bjp_info_bus[`DECINFO_BJP_BEQ] = inst_beq;
     assign dec_bjp_info_bus[`DECINFO_BJP_BNE] = inst_bne;
     assign dec_bjp_info_bus[`DECINFO_BJP_BLT] = inst_blt;
@@ -213,7 +219,7 @@ module idu(
     assign dec_bjp_info_bus[`DECINFO_BJP_BGEU] = inst_bgeu;
     assign dec_bjp_info_bus[`DECINFO_BJP_OP1RS1] = inst_jalr;
 
-    wire[`DECINFO_MULDIV_BUS_WIDTH-1:0] dec_muldiv_info_bus;
+    wire[`DECINFO_MULDIV_BUS_WIDTH-1:0] dec_muldiv_info_bus;    //???????????????
     assign dec_muldiv_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_MULDIV;
     assign dec_muldiv_info_bus[`DECINFO_MULDIV_MUL] = inst_mul;
     assign dec_muldiv_info_bus[`DECINFO_MULDIV_MULH] = inst_mulh;
@@ -224,7 +230,7 @@ module idu(
     assign dec_muldiv_info_bus[`DECINFO_MULDIV_REM] = inst_rem;
     assign dec_muldiv_info_bus[`DECINFO_MULDIV_REMU] = inst_remu;
 
-    wire[`DECINFO_CSR_BUS_WIDTH-1:0] dec_csr_info_bus;
+    wire[`DECINFO_CSR_BUS_WIDTH-1:0] dec_csr_info_bus;   //??????????????
     assign dec_csr_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_CSR;
     assign dec_csr_info_bus[`DECINFO_CSR_CSRRW] = inst_csrrw | inst_csrrwi;
     assign dec_csr_info_bus[`DECINFO_CSR_CSRRS] = inst_csrrs | inst_csrrsi;
@@ -243,7 +249,7 @@ module idu(
     assign dec_mem_info_bus[`DECINFO_MEM_SH] = inst_sh;
     assign dec_mem_info_bus[`DECINFO_MEM_SW] = inst_sw;
 
-    wire[`DECINFO_SYS_BUS_WIDTH-1:0] dec_sys_info_bus;
+    wire[`DECINFO_SYS_BUS_WIDTH-1:0] dec_sys_info_bus;   //?????????????????????
     assign dec_sys_info_bus[`DECINFO_GRP_BUS] = `DECINFO_GRP_SYS;
     assign dec_sys_info_bus[`DECINFO_SYS_ECALL] = inst_ecall;
     assign dec_sys_info_bus[`DECINFO_SYS_EBREAK] = inst_ebreak;
@@ -269,7 +275,7 @@ module idu(
     wire inst_sel_csr_imm = inst_csrrwi | inst_csrrsi | inst_csrrci;
     wire inst_sel_shift_imm = inst_slli | inst_srli | inst_srai;
 
-    assign dec_imm_o = ({32{inst_sel_u_imm}} & inst_u_type_imm) |
+    assign dec_imm_o = ({32{inst_sel_u_imm}} & inst_u_type_imm) |   //choose the imm for calculate, smart!!!
                        ({32{inst_sel_j_imm}} & inst_j_type_imm) |
                        ({32{inst_sel_b_imm}} & inst_b_type_imm) |
                        ({32{inst_sel_s_imm}} & inst_s_type_imm) |
@@ -284,8 +290,9 @@ module idu(
     wire op_sys = inst_ebreak | inst_ecall | inst_nop | inst_mret | inst_fence | inst_fence_i | inst_dret;
     wire op_mem = inst_type_load | inst_type_store;
 
-    assign dec_info_bus_o = ({`DECINFO_WIDTH{op_alu}} & {{`DECINFO_WIDTH-`DECINFO_ALU_BUS_WIDTH{1'b0}}, dec_alu_info_bus}) |
-                            ({`DECINFO_WIDTH{op_bjp}} & {{`DECINFO_WIDTH-`DECINFO_BJP_BUS_WIDTH{1'b0}}, dec_bjp_info_bus}) |
+    //译码信息
+    assign dec_info_bus_o = ({`DECINFO_WIDTH{op_alu}} & {{`DECINFO_WIDTH-`DECINFO_ALU_BUS_WIDTH{1'b0}}, dec_alu_info_bus}) |   //选中刚才的操作分类bus，因为宽度是最长那个bus，所以高无效位补零，每个有效位代表一种细分类操作
+                            ({`DECINFO_WIDTH{op_bjp}} & {{`DECINFO_WIDTH-`DECINFO_BJP_BUS_WIDTH{1'b0}}, dec_bjp_info_bus}) |    //！！！！！！！！！！！
                             ({`DECINFO_WIDTH{op_muldiv}} & {{`DECINFO_WIDTH-`DECINFO_MULDIV_BUS_WIDTH{1'b0}}, dec_muldiv_info_bus}) |
                             ({`DECINFO_WIDTH{op_csr}} & {{`DECINFO_WIDTH-`DECINFO_CSR_BUS_WIDTH{1'b0}}, dec_csr_info_bus}) |
                             ({`DECINFO_WIDTH{op_mem}} & {{`DECINFO_WIDTH-`DECINFO_MEM_BUS_WIDTH{1'b0}}, dec_mem_info_bus}) |
@@ -294,7 +301,7 @@ module idu(
     assign dec_pc_o = inst_addr_i;
 
     // 是否需要访问rs1寄存器
-    wire access_rs1 = (~inst_lui) &
+    wire access_rs1 = (~inst_lui) &    //这些是不需要访问rs1的（rs1是寄存器的地址）
                       (~inst_auipc) &
                       (~inst_jal) &
                       (~inst_ecall) &
@@ -307,18 +314,19 @@ module idu(
                       (~inst_fence_i) &
                       (~inst_mret);
 
-    assign rs1_raddr_o = access_rs1? rs1: 5'h0;
+    assign rs1_raddr_o = access_rs1? rs1: 5'h0;  //传递rs1地址
 
     // 是否需要访问rs2寄存器
-    wire access_rs2 = opcode_0110011 | inst_type_store | inst_type_branch;
+    wire access_rs2 = opcode_0110011 | inst_type_store | inst_type_branch;  //这些是需要访问rs2（寄存器地址）的
 
-    assign rs2_raddr_o = access_rs2? rs2: 5'h0;
+    assign rs2_raddr_o = access_rs2? rs2: 5'h0;  //传递rs2地址
 
     // 是否需要访问rd寄存器
-    wire access_rd = inst_lui | inst_auipc | inst_jal | inst_jalr | inst_type_load | opcode_0010011 | opcode_0110011 | op_csr;
+    wire access_rd = inst_lui | inst_auipc | inst_jal | inst_jalr | inst_type_load | opcode_0010011 | opcode_0110011 | op_csr;  //这些是需要访问rd(是个寄存器地址）的
 
-    assign rd_waddr_o = access_rd? rd: 5'h0;
-    assign rd_we_o = access_rd;
+    assign rd_waddr_o = access_rd? rd: 5'h0;    //传递rd地址
+
+    assign rd_we_o = access_rd;  //读rs1,rs2，写rd
 
     assign stall_o = 1'b0;
 

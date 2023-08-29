@@ -153,13 +153,16 @@ module tinyriscv_core #(
     ) u_ifu (
         .clk(clk),
         .rst_n(rst_n),
+        //from ctrl
         .flush_addr_i(ctrl_flush_addr_o),
         .stall_i(ctrl_stall_o),
         .flush_i(ctrl_flush_o),
+        //to/from ifu_idu
         .id_ready_i(if_ready_o),
         .inst_o(ifetch_inst_o),
         .pc_o(ifetch_pc_o),
         .inst_valid_o(ifetch_inst_valid_o),
+        //to/from obi bus
         .instr_req_o(instr_req_o),
         .instr_gnt_i(instr_gnt_i),
         .instr_rvalid_i(instr_rvalid_i),
@@ -171,14 +174,21 @@ module tinyriscv_core #(
     pipe_ctrl u_pipe_ctrl(
         .clk(clk),
         .rst_n(rst_n),
+        
+        //input
         .stall_from_id_i(id_stall_o),
         .stall_from_ex_i(ex_hold_flag_o),
         .stall_from_jtag_i(1'b0),
+        //from exception
         .stall_from_clint_i(excep_stall_flag_o),
+        //from exu
         .jump_assert_i(ex_jump_flag_o),
         .jump_addr_i(ex_jump_addr_o),
+
+        //output
         .flush_o(ctrl_flush_o),
         .stall_o(ctrl_stall_o),
+        //to ifu only
         .flush_addr_o(ctrl_flush_addr_o)
     );
 

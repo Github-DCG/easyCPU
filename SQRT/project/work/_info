@@ -1,0 +1,51 @@
+m255
+K4
+z2
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+dE:/11111/guangtongxin/projectnew
+vsqrt
+Z0 VDg1SIo80bB@j0V0VzS_@n1
+r1
+!s85 0
+31
+!i10b 1
+!s100 =WKA7WcL9Pib]JD:gQEeB3
+IaIRTPK?fZI2=3Q]C5_R572
+Z1 dE:/11111/SQRT/project
+w1688892471
+8E:/11111/SQRT/code/sqrt.v
+FE:/11111/SQRT/code/sqrt.v
+L0 1
+Z2 OL;L;10.4;61
+!s108 1688892520.093000
+!s107 E:/11111/SQRT/code/sqrt.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|E:/11111/SQRT/code/sqrt.v|
+!i113 0
+o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+vtb_sqrt
+DXx6 sv_std 3 std 0 22 WmjPaeP=7F5?QFXzJ>D[Q2
+R0
+r1
+!s85 0
+31
+!i10b 1
+!s100 ^MWo=kZ=SH]0ISliWL]hL0
+IR8FX=mnogTFAA_lCH?Yoo1
+!s105 tb_sqrt_sv_unit
+S1
+R1
+w1688886828
+8E:/11111/SQRT/code/tb_sqrt.sv
+FE:/11111/SQRT/code/tb_sqrt.sv
+L0 1
+R2
+!s108 1688892521.176000
+!s107 E:/11111/SQRT/code/tb_sqrt.sv|
+!s90 -reportprogress|300|-work|work|-vopt|-sv|-stats=none|E:/11111/SQRT/code/tb_sqrt.sv|
+!i113 0
+o-work work -sv -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact

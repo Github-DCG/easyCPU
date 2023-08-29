@@ -22,10 +22,11 @@ module idu_exu(
     input wire clk,                           // 时钟
     input wire rst_n,                         // 复位
 
+    //from ctrl
     input wire[`STALL_WIDTH-1:0] stall_i,     // 流水线暂停
     input wire flush_i,                       // 流水线冲刷
 
-    // 输入
+    // from idu
     input wire[31:0] inst_i,
     input wire inst_valid_i,
     input wire[`DECINFO_WIDTH-1:0] dec_info_bus_i,
@@ -36,7 +37,7 @@ module idu_exu(
     input wire[4:0] rd_waddr_i,
     input wire rd_we_i,
 
-    // 输出
+    // to exu
     output wire[31:0] inst_o,
     output wire inst_valid_o,
     output wire[`DECINFO_WIDTH-1:0] dec_info_bus_o,
@@ -49,11 +50,12 @@ module idu_exu(
 
     );
 
+    //只要流水线不暂停（冲刷不属于暂停），就打拍，若果流水线暂停，则都保持（D触发器）
     wire en = (~stall_i[`STALL_EX]) | flush_i;
 
-    wire[`DECINFO_WIDTH-1:0] i_dec_info_bus = flush_i? {`DECINFO_WIDTH{1'b0}}: dec_info_bus_i;
+    wire[`DECINFO_WIDTH-1:0] i_dec_info_bus = flush_i? {`DECINFO_WIDTH{1'b0}}: dec_info_bus_i;  //冲刷的话就把bus置0，否则为输入
     wire[`DECINFO_WIDTH-1:0] dec_info_bus;
-    gen_en_dff #(`DECINFO_WIDTH) info_bus_ff(clk, rst_n, en, i_dec_info_bus, dec_info_bus);
+    gen_en_dff #(`DECINFO_WIDTH) info_bus_ff(clk, rst_n, en, i_dec_info_bus, dec_info_bus);  //根据暂/不暂停打一拍/保持
     assign dec_info_bus_o = dec_info_bus;
 
     wire[31:0] i_dec_imm = flush_i? 32'h0: dec_imm_i;
@@ -86,7 +88,7 @@ module idu_exu(
     gen_en_dff #(1) rd_we_ff(clk, rst_n, en, i_rd_we, rd_we);
     assign rd_we_o = rd_we;
 
-    wire[31:0] i_inst = flush_i? `INST_NOP: inst_i;
+    wire[31:0] i_inst = flush_i? `INST_NOP: inst_i;    //冲刷的话就冲刷为nop！！！
     wire[31:0] inst;
     gen_en_dff #(32) inst_ff(clk, rst_n, en, i_inst, inst);
     assign inst_o = inst;

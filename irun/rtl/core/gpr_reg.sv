@@ -22,27 +22,28 @@ module gpr_reg(
     input wire clk,
     input wire rst_n,
 
-    input wire we_i,                        // 写寄存器使能
-    input wire[4:0] waddr_i,                // 写寄存器地址
-    input wire[31:0] wdata_i,               // 写寄存器数据
-
+    //from idu
     input wire[4:0] raddr1_i,               // 读寄存器1地址
     output wire[31:0] rdata1_o,             // 读寄存器1数据
-
     input wire[4:0] raddr2_i,               // 读寄存器2地址
-    output wire[31:0] rdata2_o              // 读寄存器2数据
+    output wire[31:0] rdata2_o,              // 读寄存器2数据
+
+    //from exu
+    input wire we_i,                        // 写寄存器使能
+    input wire[4:0] waddr_i,                // 写寄存器地址
+    input wire[31:0] wdata_i               // 写寄存器数据
 
     );
 
-    wire[32-1:0] regs[32-1:0];
+    wire[32-1:0] regs[32-1:0];  //深度为32的32bit寄存器组
     wire[32-1:0] we;
 
+    //write
     genvar i;
-
     generate
         for (i = 0; i < 32; i = i + 1) begin: gpr_rw
             // x0 cannot be wrote since it is constant-zeros
-            if (i == 0) begin: is_x0
+            if (i == 0) begin: is_x0  //寄存器0不能写，应恒为32‘b0
                 assign we[i] = 1'b0;
                 assign regs[i] = 32'h0;
             end else begin: not_x0
@@ -52,7 +53,8 @@ module gpr_reg(
         end
     endgenerate
 
-    assign rdata1_o = (|raddr1_i)? ((we_i & (waddr_i == raddr1_i))? wdata_i: regs[raddr1_i]): 32'h0;
+    //read是组合逻辑不花时间
+    assign rdata1_o = (|raddr1_i)? ((we_i & (waddr_i == raddr1_i))? wdata_i: regs[raddr1_i]): 32'h0;  //注意同一个寄存器写和读冲突的时候要直接读出写的值！
     assign rdata2_o = (|raddr2_i)? ((we_i & (waddr_i == raddr2_i))? wdata_i: regs[raddr2_i]): 32'h0;
 
     // for debug

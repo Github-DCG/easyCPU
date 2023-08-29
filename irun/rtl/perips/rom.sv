@@ -49,20 +49,6 @@ module rom #(
 
     assign rvalid_o = rvalid_q;
 
-    // gen_ram #(
-    //     .DP(DP),
-    //     .DW(32),
-    //     .MW(4),
-    //     .AW(32)
-    // ) u_gen_ram(
-    //     .clk(clk_i),
-    //     .addr_i(addr),
-    //     .data_i(data_i),
-    //     .sel_i(be_i),
-    //     .we_i(we_i),
-    //     .data_o(data_o)
-    // );
-
 reg [7:0]   csn;
 reg [7:0]   oeb;
 reg [7:0]   we;

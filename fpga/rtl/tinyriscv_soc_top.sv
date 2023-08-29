@@ -73,6 +73,7 @@ module tinyriscv_soc_top #(
     wire           master_rvalid    [MASTERS];
     wire [31:0]    master_addr      [MASTERS];
     wire           master_we        [MASTERS];
+    assign master_we[2]=1'b0;
     wire [ 3:0]    master_be        [MASTERS];
     wire [31:0]    master_rdata     [MASTERS];
     wire [31:0]    master_wdata     [MASTERS];

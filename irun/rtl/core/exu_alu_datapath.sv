@@ -29,6 +29,7 @@ module exu_alu_datapath(
     input wire req_alu_i,
     input wire[31:0] alu_op1_i,
     input wire[31:0] alu_op2_i,
+
     input wire alu_op_add_i,
     input wire alu_op_sub_i,
     input wire alu_op_sll_i,
@@ -46,6 +47,9 @@ module exu_alu_datapath(
     input wire req_bjp_i,
     input wire[31:0] bjp_op1_i,
     input wire[31:0] bjp_op2_i,
+    input wire[31:0] bjp_jump_op1_i,
+    input wire[31:0] bjp_jump_op2_i,
+
     input wire bjp_op_beq_i,
     input wire bjp_op_bne_i,
     input wire bjp_op_blt_i,
@@ -53,8 +57,6 @@ module exu_alu_datapath(
     input wire bjp_op_bge_i,
     input wire bjp_op_bgeu_i,
     input wire bjp_op_jump_i,
-    input wire[31:0] bjp_jump_op1_i,
-    input wire[31:0] bjp_jump_op2_i,
 
     // MEM
     input wire req_mem_i,
@@ -69,14 +71,16 @@ module exu_alu_datapath(
     input wire csr_csrrs_i,
     input wire csr_csrrc_i,
 
+    //result calculate result
     output wire[31:0] alu_res_o,
     output wire[31:0] bjp_res_o,
     output wire bjp_cmp_res_o
 
     );
 
-    wire[31:0] mux_op1;
+    wire[31:0] mux_op1; //中间计算数
     wire[31:0] mux_op2;
+
     wire op_add;
     wire op_sub;
     wire op_sll;
@@ -96,76 +100,10 @@ module exu_alu_datapath(
     //FSQRT
     wire op_sqrt;
 
-    // 异或
-    wire[31:0] xor_res = mux_op1 ^ mux_op2;
-    // 或
-    wire[31:0] or_res = mux_op1 | mux_op2;
-    // 与
-    wire[31:0] and_res = mux_op1 & mux_op2;
-    // 加、减
-    wire[31:0] add_op1 = req_bjp_i? bjp_jump_op1_i: mux_op1;
-    wire[31:0] add_op2 = req_bjp_i? bjp_jump_op2_i: mux_op2;
-    wire[31:0] add_sub_res = add_op1 + (op_sub? (-add_op2): add_op2);
-    //FSQRT开方
-    wire[31:0] sqrt_res;
-    exu_sqrt u_exu_sqrt(
-        .sqrt_op_i(mux_op1),
-        .sqrt_wdata_o(sqrt_res)
-    );
-    // 左移
-    wire[31:0] sll_res = mux_op1 << mux_op2[4:0];
-    // 逻辑右移
-    wire[31:0] srl_res = mux_op1 >> mux_op2[4:0];
-    // 算数右移
-    wire[31:0] sr_shift_mask = 32'hffffffff >> mux_op2[4:0];
-    wire[31:0] sra_res = (srl_res & sr_shift_mask) | ({32{mux_op1[31]}} & (~sr_shift_mask));
-
-    // 有符号数比较
-    wire op1_ge_op2_signed = ($signed(mux_op1) >= $signed(mux_op2));
-    // 无符号数比较
-    wire op1_ge_op2_unsigned = (mux_op1 >= mux_op2);
-
-    wire op1_neq_op2 = (|xor_res);
-    wire op1_eq_op2 = (~op1_neq_op2);
-
-    wire cmp_res_eq = op_beq & op1_eq_op2;
-    wire cmp_res_neq = op_bne & op1_neq_op2;
-    wire cmp_res_lt = op_blt & (~op1_ge_op2_signed);
-    wire cmp_res_ltu = op_bltu & (~op1_ge_op2_unsigned);
-    wire cmp_res_gt = op_bge & op1_ge_op2_signed;
-    wire cmp_res_gtu = op_bgeu & op1_ge_op2_unsigned;
-
-    wire[31:0] slt_res = (~op1_ge_op2_signed)? 32'h1: 32'h0;
-    wire[31:0] sltu_res = (~op1_ge_op2_unsigned)? 32'h1: 32'h0;
-
-    reg[31:0] alu_datapath_res;
-
-    always @ (*) begin
-        alu_datapath_res = 32'h0;
-        case (1'b1)
-            op_xor:  alu_datapath_res = xor_res;
-            op_or:   alu_datapath_res = or_res;
-            op_and:  alu_datapath_res = and_res;
-            op_add:  alu_datapath_res = add_sub_res;
-            op_sub:  alu_datapath_res = add_sub_res;
-            op_sll:  alu_datapath_res = sll_res;
-            op_srl:  alu_datapath_res = srl_res;
-            op_sra:  alu_datapath_res = sra_res;
-            op_slt:  alu_datapath_res = slt_res;
-            op_sltu: alu_datapath_res = sltu_res;
-            op_sqrt: alu_datapath_res = sqrt_res;
-        endcase
-    end
-
-    assign alu_res_o = alu_datapath_res;
-
-    assign bjp_res_o = alu_datapath_res;
-
-    assign bjp_cmp_res_o = cmp_res_eq | cmp_res_neq | cmp_res_lt | cmp_res_ltu | cmp_res_gt | cmp_res_gtu;
-
-    assign {mux_op1,
+    //赋值这里每一类型的位不能重合,这里的代码相当于是把简单运算摘出来了，因为op1op2已经是处理过的，所以同样的运算合并到一起
+    assign {mux_op1,  //op1 and op2 from 
             mux_op2,
-            op_add,
+            op_add,  //alu
             op_sub,
             op_sll,
             op_slt,
@@ -175,7 +113,7 @@ module exu_alu_datapath(
             op_sra,
             op_or,
             op_and,
-            op_beq,
+            op_beq,  //b
             op_bne,
             op_blt,
             op_bltu,
@@ -225,7 +163,7 @@ module exu_alu_datapath(
                   1'b0
                  }) |
                 ({`DATAPATH_MUX_WIDTH{req_mem_i}} & {
-                  mem_op1_i,
+                  mem_op1_i,     //好像没啥作用？是不是可以去掉了
                   mem_op2_i,
                   1'b1,
                   1'b0,
@@ -266,5 +204,79 @@ module exu_alu_datapath(
                   1'b0,
                   1'b0
                  });
+
+
+    // 异或
+    wire[31:0] xor_res = mux_op1 ^ mux_op2;
+    // 或
+    wire[31:0] or_res = mux_op1 | mux_op2;
+    // 与
+    wire[31:0] and_res = mux_op1 & mux_op2;
+    // 加、减
+    wire[31:0] add_op1 = req_bjp_i? bjp_jump_op1_i: mux_op1;
+    wire[31:0] add_op2 = req_bjp_i? bjp_jump_op2_i: mux_op2;
+    wire[31:0] add_sub_res = add_op1 + (op_sub? (-add_op2): add_op2);    //注意减法。为什么这样做？？？？？？？？？
+    //FSQRT开方
+    wire[31:0] sqrt_res;
+    exu_sqrt u_exu_sqrt(
+        .sqrt_op_i(mux_op1),
+        .sqrt_wdata_o(sqrt_res)
+    );
+    // 左移
+    wire[31:0] sll_res = mux_op1 << mux_op2[4:0];
+    // 逻辑右移
+    wire[31:0] srl_res = mux_op1 >> mux_op2[4:0];
+    // 算数右移
+    wire[31:0] sr_shift_mask = 32'hffffffff >> mux_op2[4:0];
+    wire[31:0] sra_res = (srl_res & sr_shift_mask) | ({32{mux_op1[31]}} & (~sr_shift_mask));
+
+    // 有符号数比较  bigger
+    wire op1_ge_op2_signed = ($signed(mux_op1) >= $signed(mux_op2));
+    // 无符号数比较
+    wire op1_ge_op2_unsigned = (mux_op1 >= mux_op2);
+
+    wire op1_neq_op2 = (|xor_res);
+    wire op1_eq_op2 = (~op1_neq_op2);
+
+    wire cmp_res_eq = op_beq & op1_eq_op2;
+    wire cmp_res_neq = op_bne & op1_neq_op2;
+    //lt表示little than
+    wire cmp_res_lt = op_blt & (~op1_ge_op2_signed);
+    wire cmp_res_ltu = op_bltu & (~op1_ge_op2_unsigned);
+    //gt，ge都表示bigger than
+    wire cmp_res_gt = op_bge & op1_ge_op2_signed; 
+    wire cmp_res_gtu = op_bgeu & op1_ge_op2_unsigned;
+
+    wire[31:0] slt_res = (~op1_ge_op2_signed)? 32'h1: 32'h0;
+    wire[31:0] sltu_res = (~op1_ge_op2_unsigned)? 32'h1: 32'h0;
+
+    reg[31:0] alu_datapath_res;
+
+    always @ (*) begin
+        alu_datapath_res = 32'h0;
+        case (1'b1)
+            op_xor:  alu_datapath_res = xor_res;
+            op_or:   alu_datapath_res = or_res;
+            op_and:  alu_datapath_res = and_res;
+            op_add:  alu_datapath_res = add_sub_res;
+            op_sub:  alu_datapath_res = add_sub_res;
+            op_sll:  alu_datapath_res = sll_res;
+            op_srl:  alu_datapath_res = srl_res;
+            op_sra:  alu_datapath_res = sra_res;
+            op_slt:  alu_datapath_res = slt_res;
+            op_sltu: alu_datapath_res = sltu_res;
+            op_sqrt: alu_datapath_res = sqrt_res;
+        endcase
+    end
+
+    //result表示result
+    assign alu_res_o = alu_datapath_res;
+
+    assign bjp_res_o = alu_datapath_res;     //????????????????
+
+    //b指令跳转的判断条件成立
+    assign bjp_cmp_res_o = cmp_res_eq | cmp_res_neq | cmp_res_lt | cmp_res_ltu | cmp_res_gt | cmp_res_gtu;
+
+
 
 endmodule

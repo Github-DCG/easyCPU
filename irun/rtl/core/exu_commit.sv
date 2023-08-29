@@ -57,14 +57,14 @@ module exu_commit(
                        (~req_csr_i) &
                        (~req_bjp_i);
 
-    assign reg_we_o = muldiv_reg_we_i | mem_reg_we_i | csr_reg_we_i | use_alu_res | bjp_reg_we_i;
+    assign reg_we_o = muldiv_reg_we_i | mem_reg_we_i | csr_reg_we_i | use_alu_res | bjp_reg_we_i;  //汇总写使能
 
     reg[4:0] reg_waddr;
 
     always @ (*) begin
         reg_waddr = 5'h0;
         case (1'b1)
-            muldiv_reg_we_i: reg_waddr = muldiv_reg_waddr_i;
+            muldiv_reg_we_i: reg_waddr = muldiv_reg_waddr_i;   //选一个waddr
             mem_reg_we_i:    reg_waddr = mem_reg_waddr_i;
             csr_reg_we_i:    reg_waddr = csr_reg_waddr_i;
             bjp_reg_we_i:    reg_waddr = bjp_reg_waddr_i;
@@ -79,7 +79,7 @@ module exu_commit(
     always @ (*) begin
         reg_wdata = 32'h0;
         case (1'b1)
-            muldiv_reg_we_i: reg_wdata = muldiv_reg_wdata_i;
+            muldiv_reg_we_i: reg_wdata = muldiv_reg_wdata_i;   //选一个wdata
             mem_reg_we_i:    reg_wdata = mem_reg_wdata_i;
             csr_reg_we_i:    reg_wdata = csr_reg_wdata_i;
             bjp_reg_we_i:    reg_wdata = bjp_reg_wdata_i;
